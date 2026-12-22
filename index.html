@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deltha Wind — WindTrack Cloud Suite</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --sidebar: #12151c;
+      --sidebar-hover: #1b202b;
+      --surface: #0e1526;
+      --surface-2: #141f36;
+      --surface-3: #1c2c4d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.14);
+      --brand: #3b82f6;
+      --brand-2: #06b6d4;
+      --accent: #a78bfa;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --sb-w: 264px;
+      --sb-w-col: 72px;
+      --r: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    mark.hl {
+      background: rgba(56, 189, 248, 0.24);
+      color: #e0f2fe;
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+
+    /* ===== LOGIN COM FUNDO ANIMADO ===== */
+    .login {
+      position: relative; overflow: hidden; min-height: 100vh;
+      display: grid; grid-template-columns: 1.22fr 0.78fr;
+      background:
+        radial-gradient(ellipse 75% 60% at 15% 20%, rgba(59, 130, 246, 0.22), transparent 60%),
+        radial-gradient(ellipse 60% 55% at 82% 82%, rgba(6, 182, 212, 0.16), transparent 60%),
+        var(--bg);
+    }
+    #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .aurora-orb { position: absolute; border-radius: 999px; filter: blur(90px); opacity: 0.34; pointer-events: none; z-index: 0; animation: drift 16s ease-in-out infinite alternate; }
+    .orb-1 { width: 420px; height: 420px; left: -90px; top: 8%; background: #2563eb; }
+    .orb-2 { width: 340px; height: 340px; left: 32%; bottom: -110px; background: #0891b2; animation-delay: -6s; }
+    .orb-3 { width: 280px; height: 280px; right: 6%; top: 14%; background: #7c3aed; opacity: 0.22; animation-delay: -11s; }
+    @keyframes drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(36px, -28px, 0) scale(1.08); } }
+
+    .login-hero { position: relative; z-index: 1; padding: 52px 56px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(148, 163, 184, 0.12); backdrop-filter: blur(2px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #bae6fd; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(125, 211, 252, 0.28); padding: 6px 13px; border-radius: 999px; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: pulse 2.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; min-width: 0; height: 36px; }
+    .brand-lockup img.custom-logo { height: 32px; width: auto; max-width: 190px; object-fit: contain; display: none; filter: drop-shadow(0 0 8px rgba(167,139,250,0.35)) brightness(1.2); }
+    .brand-svg { display: flex; align-items: center; gap: 10px; }
+    .brand-svg svg { width: 34px; height: 34px; flex-shrink: 0; }
+    .brand-txt { display: flex; flex-direction: column; line-height: 1.08; }
+    .brand-txt strong { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.05em; color: #f8fafc; white-space: nowrap; }
+    .brand-txt span { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; color: #c4b5fd; text-transform: uppercase; white-space: nowrap; }
+
+    .login-hero h1 { font-size: clamp(2.15rem, 3.3vw, 3.15rem); line-height: 1.06; letter-spacing: -0.035em; margin: 24px 0 16px; max-width: 650px; background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .login-hero p { color: #94a3b8; max-width: 580px; font-size: 1.02rem; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .hero-badges span { font-size: 0.76rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); padding: 5px 11px; border-radius: 999px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; max-width: 680px; }
+    .feat-grid div { background: rgba(14, 21, 38, 0.76); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 13px; padding: 15px; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .feat-grid div:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); }
+    .feat-grid strong { display: block; font-size: 0.89rem; margin-bottom: 4px; color: #f8fafc; }
+    .feat-grid span { font-size: 0.78rem; color: var(--muted); }
+
+    .login-side { position: relative; z-index: 1; display: grid; place-items: center; padding: 32px; }
+    .login-card { width: 100%; max-width: 420px; background: rgba(14, 21, 38, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(148, 163, 184, 0.20); border-radius: 20px; padding: 32px 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    input, select, textarea { width: 100%; padding: 9.5px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 31, 54, 0.88); color: var(--text); font-size: 0.86rem; outline: none; font-family: inherit; }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.14); }
+    .pass-wrap { position: relative; }
+    .pass-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.76rem; }
+    .btn { width: 100%; padding: 10.5px 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.89rem; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32); }
+    .btn:hover { filter: brightness(1.09); }
+    .btn-sec { width: auto; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); padding: 7px 11px; border-radius: 9px; font-size: 0.8rem; cursor: pointer; font-weight: 500; }
+    .btn-sec:hover { background: var(--surface-3); }
+    .btn-ok { width: auto; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.38); color: #6ee7b7; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; font-weight: 600; }
+    .btn-del { width: auto; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; padding: 5px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+    .err-msg { display: none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; padding: 9px 12px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 12px; }
+    .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; justify-content: center; }
+    .demo-pills button { background: rgba(20, 31, 54, 0.9); border: 1px solid var(--line); color: var(--muted); font-size: 0.74rem; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .demo-pills button:hover { color: var(--text); border-color: var(--brand-2); }
+
+    /* ===== SHELL & SIDEBAR RETRÁTIL ===== */
+    .app { display: none; min-height: 100vh; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sb-w); background: var(--sidebar); border-right: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 14px 10px; transition: width 0.2s ease; z-index: 40; flex-shrink: 0; }
+    .sidebar.collapsed { width: var(--sb-w-col); padding: 14px 8px; }
+    .sb-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 14px; min-height: 46px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 10px; }
+    .sidebar.collapsed .sb-head { justify-content: center; padding: 2px 0 14px; }
+    .sidebar.collapsed .brand-slot { display: none; }
+    .sb-mark { display: none; width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; font-weight: 800; font-size: 0.82rem; place-items: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(59,130,246,0.28); }
+    .sidebar.collapsed .sb-mark { display: grid; }
+    .sb-toggle { width: 34px; height: 34px; border-radius: 9px; background: #1b202b; border: 1px solid rgba(255,255,255,0.08); color: #e2e8f0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .sb-toggle:hover { background: #262d3d; }
+
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.22) transparent; padding-right: 2px; }
+    .sb-sec { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; padding: 10px 10px 4px; white-space: nowrap; }
+    .sidebar.collapsed .sb-sec { display: none; }
+    .sb-item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; border: none; color: #cbd5e1; padding: 8.5px 10px; border-radius: 9px; cursor: pointer; font-size: 0.84rem; font-weight: 500; text-align: left; transition: background 0.14s ease, color 0.14s ease; min-height: 36px; }
+    .sb-item svg { width: 18px; height: 18px; flex-shrink: 0; color: #94a3b8; }
+    .sb-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .sb-item:hover svg { color: #fff; }
+    .sb-item.active { background: #212636; color: #c4b5fd; }
+    .sb-item.active svg { color: #c4b5fd; }
+    .sb-item .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .sb-item .badge { background: #c4b5fd; color: #1e1b4b; font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+    .sidebar.collapsed .sb-item { justify-content: center; padding: 9px 0; }
+    .sidebar.collapsed .sb-item .lbl, .sidebar.collapsed .sb-item .badge { display: none; }
+    .sidebar.collapsed .sb-item::after { content: attr(data-tip); position: fixed; left: calc(var(--sb-w-col) + 10px); background: #1c2230; color: #fff; border: 1px solid rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.14s ease; box-shadow: 0 10px 26px rgba(0,0,0,0.45); z-index: 80; }
+    .sidebar.collapsed .sb-item:hover::after { opacity: 1; }
+
+    .sb-footer { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+    .profile-card { margin-top: 8px; background: #191e29; border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; padding: 8px; display: flex; align-items: center; gap: 8px; }
+    .avatar { position: relative; width: 32px; height: 32px; border-radius: 999px; background: linear-gradient(135deg, var(--brand), var(--accent)); display: grid; place-items: center; font-weight: 700; font-size: 0.76rem; flex-shrink: 0; }
+    .avatar::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; background: var(--ok); border: 2px solid #191e29; border-radius: 999px; }
+    .prof-info { overflow: hidden; flex: 1; min-width: 0; }
+    .prof-info strong { display: block; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prof-info span { display: block; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.collapsed .prof-info, .sidebar.collapsed .prof-out { display: none; }
+    .sidebar.collapsed .profile-card { justify-content: center; padding: 6px 0; background: transparent; border: none; }
+
+    /* ===== CONTEÚDO ===== */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid var(--line); background: rgba(7,11,20,0.78); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
+
+    .search-bar-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(14, 21, 38, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .search-bar-card .inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+    .search-bar-card input { max-width: 340px; padding: 7.5px 11px; font-size: 0.83rem; }
+
+    .content { padding: 20px 24px; max-width: 1460px; width: 100%; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 16px; overflow-x: auto; }
+    .card.kpi-btn {
+      margin-bottom: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card.kpi-btn:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); background: var(--surface-2); }
+    .card.kpi-btn:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+    .card.kpi-btn.active { border-color: var(--brand-2); background: rgba(6, 182, 212, 0.10); box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35); }
+    .card.kpi-btn .kpi-hint { display: inline-block; margin-top: 8px; font-size: 0.72rem; color: var(--muted); }
+    .card.kpi-btn.active .kpi-hint { color: #67e8f9; font-weight: 600; }
+
+    /* ===== QUADRO 3 COLUNAS O.S. ===== */
+    .board-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn-new-os { width: auto; padding: 9px 15px; font-size: 0.84rem; border-radius: 10px; }
+    .board-3 { display: grid; grid-template-columns: repeat(3, minmax(280px, 1fr)); gap: 14px; align-items: start; }
+    .board-3.single-col { grid-template-columns: 1fr; }
+    .os-col { background: rgba(14, 21, 38, 0.84); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-height: 360px; }
+    .os-col.hidden-col { display: none; }
+    .os-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .os-col-head h3 { font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .dot-warn { background: var(--warn); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+    .dot-info { background: var(--brand-2); box-shadow: 0 0 8px rgba(6,182,212,0.5); }
+    .dot-ok { background: var(--ok); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+    .os-cards { display: flex; flex-direction: column; gap: 10px; }
+    .os-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .os-card:hover { border-color: rgba(148,163,184,0.34); transform: translateY(-1px); }
+    .os-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .os-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .chart-box { position: relative; height: 240px; margin-top: 10px; }
+    .kpi { font-size: 1.62rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .form-grid .span-2 { grid-column: span 2; }
+    .modal-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .modal-form-grid .span-2 { grid-column: span 2; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .t-ok { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+    .t-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .t-err { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .t-info { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.84rem; min-width: 640px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    .empty-row td { text-align: center; color: var(--muted); padding: 20px 10px; }
+    .perm-tbl { min-width: 340px; }
+    .perm-tbl td, .perm-tbl th { text-align: center; }
+    .perm-tbl td:first-child, .perm-tbl th:first-child { text-align: left; }
+    .perm-tbl input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--brand-2); cursor: pointer; }
+    .prog { width: 100%; height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 8px; }
+    .prog > i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+    .prog.ok > i { background: var(--ok); }
+    .prog.warn > i { background: var(--warn); }
+    .prog.err > i { background: var(--err); }
+    .thumb { width: 70px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .qr { display: inline-grid; place-items: center; padding: 5px; background: #fff; border-radius: 7px; }
+    .readonly-banner { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; padding: 9px 13px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 14px; display: none; }
+    .kpi-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .kpi-pill { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; color: var(--muted); }
+    .kpi-pill strong { color: var(--text); }
+    .conf-bar { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--muted); }
+    .conf-bar i { display: inline-block; width: 46px; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; position: relative; }
+    .conf-bar i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 80%); background: var(--brand-2); }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+    .meta-box { background: rgba(20, 31, 54, 0.65); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.74); display: none; place-items: center; padding: 20px; z-index: 70; }
+    .modal-bg.open { display: grid; }
+    .modal { width: 100%; max-width: 600px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; max-height: 90vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--surface-2); border: 1px solid var(--ok); padding: 11px 15px; border-radius: 10px; display: none; z-index: 80; }
+
+    @media (max-width: 1100px) { .board-3, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .login { grid-template-columns: 1fr; } .login-hero { display: none; } .form-grid .span-2, .modal-form-grid .span-2 { grid-column: span 1; } .modal-form-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .aurora-orb, .eyebrow::before { animation: none; } }
+    @media print { .sidebar, .topbar, .search-bar-card, .board-toolbar, form, .btn, .btn-sec, .btn-ok, .btn-del { display: none !important; } body { background: #fff; color: #111; } .card, .os-col, .os-card { background: #fff; color: #111; border-color: #cbd5e1; } }
+  </style>
+</head>
+<body>
+
+  <template id="brandTpl">
+    <div class="brand-lockup">
+      <img class="custom-logo" alt="Deltha Wind" />
+      <div class="brand-svg">
+        <svg viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient class="dw-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c4b5fd"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <path class="dw-blade" d="M18 4L20.6 15.8L18 18L15.4 15.8L18 4Z"/>
+          <path class="dw-blade" d="M30.1 25L19.4 19.6L18 18L20.6 17.2L30.1 25Z"/>
+          <path class="dw-blade" d="M5.9 25L15.4 17.2L18 18L16.6 19.6L5.9 25Z"/>
+          <polygon points="15,15 21,15 18,21" fill="#fb923c"/>
+          <circle cx="18" cy="18" r="2.2" fill="#f8fafc"/>
+        </svg>
+        <div class="brand-txt">
+          <strong>DELTHA WIND</strong>
+          <span>Turbine Services</span>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- LOGIN -->
+  <section class="login" id="loginView">
+    <canvas id="bgCanvas"></canvas>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+
+    <div class="login-hero">
+      <div>
+        <div class="flex" style="justify-content:space-between;">
+          <div class="brand-slot"></div>
+          <span class="eyebrow">WindTrack Cloud Suite</span>
+        </div>
+        <h1>Operação eólica, gráficos e controle de permissões em um só lugar.</h1>
+        <p>Demonstração executiva da Deltha Wind com barra lateral retrátil, analytics com Chart.js, controle granular de acesso (ver/editar por módulo), rastreabilidade Blade ID e dados fictícios completos.</p>
+        <div class="hero-badges">
+          <span>Telemetria &amp; O.S.</span>
+          <span>Auditoria LGPD</span>
+          <span>Acesso Granular RBAC</span>
+          <span>Fila Offline</span>
+        </div>
+        <div class="feat-grid">
+          <div><strong>Analytics Executivo</strong><span>4 gráficos dinâmicos em tempo real</span></div>
+          <div><strong>RBAC Granular</strong><span>Ver &amp; editar por usuário e módulo</span></div>
+          <div><strong>Ações Rápidas</strong><span>Aprovação de O.S., filtros e CSV</span></div>
+        </div>
+      </div>
+      <div class="muted">Deltha Wind • Wind Turbine Services</div>
+    </div>
+
+    <div class="login-side">
+      <form class="login-card" id="loginForm">
+        <div style="display:flex;justify-content:center;margin-bottom:18px;"><div class="brand-slot"></div></div>
+        <h2 style="margin-bottom:4px;">Entrar na Plataforma</h2>
+        <p class="muted" style="margin-bottom:16px;">Teste diferentes perfis de permissão.</p>
+        <div class="err-msg" id="loginErr">Usuário ou senha inválidos.</div>
+        <div class="field"><label for="uInp">Usuário</label><input id="uInp" required autocomplete="username" placeholder="admin" /></div>
+        <div class="field">
+          <label for="pInp">Senha</label>
+          <div class="pass-wrap">
+            <input id="pInp" type="password" required autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" class="pass-btn" id="togglePass">Mostrar</button>
+          </div>
+        </div>
+        <button class="btn" type="submit">Entrar</button>
+        <div class="demo-pills">
+          <button type="button" onclick="fillLogin('admin','delta2026')">Admin</button>
+          <button type="button" onclick="fillLogin('carlos','1234')">Engenheiro</button>
+          <button type="button" onclick="fillLogin('rafael','1234')">Técnico</button>
+          <button type="button" onclick="fillLogin('marina','1234')">Visualizador</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div class="app" id="appShell">
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sb-head">
+          <div class="brand-slot"></div>
+          <div class="sb-mark" title="Deltha Wind">DW</div>
+          <button class="sb-toggle" id="sbToggle" title="Recolher / Expandir menu" aria-label="Alternar menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+        <nav class="sb-nav" id="sbNav"></nav>
+        <div class="sb-footer">
+          <button class="sb-item" data-tip="Notificações" id="alertsBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="lbl">Notificações</span><span class="badge" id="alertBadge">0</span>
+          </button>
+          <button class="sb-item" data-tip="Usuários & Permissões" id="btnGoUsers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="lbl">Permissões</span>
+          </button>
+          <button class="sb-item" data-tip="Configurações" id="btnGoCfg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06A1.65 1.65 0 0 0 19.4 9c.2.63.77 1.07 1.43 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="lbl">Configurações</span>
+          </button>
+          <div class="profile-card">
+            <div class="avatar" id="profAvatar">AD</div>
+            <div class="prof-info"><strong id="profName">Admin</strong><span id="profRole">Administrador</span></div>
+            <button class="btn-sec prof-out" id="logoutBtn" style="padding:5px 8px;">Sair</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div>
+            <h2 id="pageTitle" style="font-size:1.15rem;">Visão Executiva</h2>
+            <span class="muted">Deltha Wind • WindTrack Cloud Suite</span>
+          </div>
+          <div class="flex">
+            <span class="tag t-ok" id="netTag">Online</span>
+            <span class="tag t-warn" id="queueTag">Fila: 2</span>
+            <button class="btn-sec" id="syncBtn">Sincronizar</button>
+            <button class="btn-sec" onclick="window.print()">PDF</button>
+          </div>
+        </header>
+
+        <main class="content">
+          <div class="readonly-banner" id="roBanner">Modo somente leitura: seu perfil pode visualizar este módulo, mas não editar.</div>
+
+          <div class="search-bar-card" id="moduleSearchBar">
+            <div class="inputs">
+              <input id="moduleSearch" placeholder="Pesquisar neste módulo (ex.: OS-804, Crítica, Resina...)" />
+              <button type="button" class="btn-sec" id="clearFiltersBtn">Limpar filtros</button>
+            </div>
+            <span class="tag t-info" id="searchCountTag">0 resultados</span>
+          </div>
+
+          <section class="view active" id="v-dashboard">
+            <div class="kpi-strip">
+              <div class="kpi-pill">Aprovação O.S.: <strong id="kApr">0%</strong></div>
+              <div class="kpi-pill">Pás críticas: <strong id="kCrit">0</strong></div>
+              <div class="kpi-pill">RNCs abertas: <strong id="kRnc">0</strong></div>
+              <div class="kpi-pill">Horas campo: <strong id="kHrs">0h</strong></div>
+            </div>
+            <div class="grid-4">
+              <div class="card"><div class="muted">O.S. ativas</div><div class="kpi" id="kOs">0</div></div>
+              <div class="card"><div class="muted">Faturamento</div><div class="kpi" id="kRec" style="color:var(--ok);">R$ 0</div></div>
+              <div class="card"><div class="muted">Custos operacionais</div><div class="kpi" id="kDes" style="color:var(--err);">R$ 0</div></div>
+              <div class="card"><div class="muted">Ativos imobilizados</div><div class="kpi" id="kAtv" style="color:var(--brand-2);">R$ 0</div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card"><div class="between"><h3>Receita vs. Custo por Projeto</h3><span class="tag t-info" id="kMargem">Margem 0%</span></div><div class="chart-box"><canvas id="chFin"></canvas></div></div>
+              <div class="card"><h3>Evolução Mensal (Faturamento &amp; Custos)</h3><div class="chart-box"><canvas id="chTrend"></canvas></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card"><h3>Severidade das Pás (Blade ID)</h3><div class="chart-box"><canvas id="chSev"></canvas></div></div>
+              <div class="card"><h3>Progresso das O.S. (RepairControl)</h3><div class="chart-box"><canvas id="chOs"></canvas></div></div>
+            </div>
+          </section>
+
+          <section class="view" id="v-parques">
+            <div class="card edit-only"><h3>Cadastrar Pá (Blade ID)</h3><form class="form-grid" id="bladeForm"><input id="bCode" placeholder="QR / Série" required /><input id="bPark" placeholder="Parque Eólico" required /><input id="bTurb" placeholder="Turbina" required /><input id="bModel" placeholder="Modelo" required /><select id="bSev"><option>OK</option><option>Leve</option><option>Moderada</option><option>Crítica</option></select><button class="btn" type="submit">Salvar</button></form></div>
+            <div class="card"><div class="between"><h3>Rastreabilidade de Pás</h3><select id="sevFilter" style="width:auto;min-width:170px;" onchange="render()"><option value="">Todas gravidades</option><option>OK</option><option>Leve</option><option>Moderada</option><option>Crítica</option></select></div><table><thead><tr><th>QR</th><th>Blade ID</th><th>Parque / Turbina</th><th>Modelo</th><th>Gravidade</th><th class="edit-only">Ação</th></tr></thead><tbody id="bBody"></tbody></table></div>
+          </section>
+
+          <!-- ===== ORDENS (O.S.) — 3 COLUNAS + BOTÃO MODAL ===== -->
+          <section class="view" id="v-os">
+            <div class="board-toolbar">
+              <span class="muted">Clique em um card para focar a coluna ou abra uma nova ordem.</span>
+              <button type="button" class="btn btn-new-os edit-only" id="btnOpenOsModal" onclick="openOsModal()">+ Nova Ordem de Serviço</button>
+            </div>
+
+            <div class="grid-3">
+              <div class="card kpi-btn" id="osCardAceite" role="button" tabindex="0" onclick="toggleOsColFilter('aceite')">
+                <div class="muted">Aguardando aceite</div>
+                <div class="kpi" id="osKpiAceite" style="color:var(--warn);">0</div>
+                <span class="kpi-hint">Clique para focar coluna</span>
+              </div>
+              <div class="card kpi-btn" id="osCardPend" role="button" tabindex="0" onclick="toggleOsColFilter('pendente')">
+                <div class="muted">Pendente</div>
+                <div class="kpi" id="osKpiPend" style="color:var(--brand-2);">0</div>
+                <span class="kpi-hint">Clique para focar coluna</span>
+              </div>
+              <div class="card kpi-btn" id="osCardDone" role="button" tabindex="0" onclick="toggleOsColFilter('concluido')">
+                <div class="muted">Concluído</div>
+                <div class="kpi" id="osKpiDone" style="color:var(--ok);">0</div>
+                <span class="kpi-hint">Clique para focar coluna</span>
+              </div>
+            </div>
+
+            <div class="board-3" id="osBoard">
+              <div class="os-col" id="col-aceite">
+                <div class="os-col-head">
+                  <h3><span class="dot dot-warn"></span>Aguardando aceite</h3>
+                  <span class="tag t-warn" id="cnt-aceite">0</span>
+                </div>
+                <div class="os-cards" id="osColAceite"></div>
+              </div>
+
+              <div class="os-col" id="col-pendente">
+                <div class="os-col-head">
+                  <h3><span class="dot dot-info"></span>Pendente</h3>
+                  <span class="tag t-info" id="cnt-pendente">0</span>
+                </div>
+                <div class="os-cards" id="osColPendente"></div>
+              </div>
+
+              <div class="os-col" id="col-concluido">
+                <div class="os-col-head">
+                  <h3><span class="dot dot-ok"></span>Concluído</h3>
+                  <span class="tag t-ok" id="cnt-concluido">0</span>
+                </div>
+                <div class="os-cards" id="osColConcluido"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== QUALIDADE & CAMPO ===== -->
+          <section class="view" id="v-inspecoes">
+            <div class="grid-4">
+              <div class="card kpi-btn" id="iCardPend" role="button" tabindex="0" onclick="toggleInspCard('pend')">
+                <div class="muted">Pendentes de Laudo</div>
+                <div class="kpi" id="iKpiPend" style="color:var(--warn);">0</div>
+                <span class="kpi-hint" id="iHintPend">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="iCardOk" role="button" tabindex="0" onclick="toggleInspCard('ok')">
+                <div class="muted">Validadas (Engenharia)</div>
+                <div class="kpi" id="iKpiOk" style="color:var(--ok);">0</div>
+                <span class="kpi-hint" id="iHintOk">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="iCardCrit" role="button" tabindex="0" onclick="toggleInspCard('crit')">
+                <div class="muted">Severidade Crítica</div>
+                <div class="kpi" id="iKpiCrit" style="color:var(--err);">0</div>
+                <span class="kpi-hint" id="iHintCrit">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="iCardConf" role="button" tabindex="0" onclick="toggleInspCard('all')">
+                <div class="muted">Confiança Média IA</div>
+                <div class="kpi" id="iKpiConf" style="color:var(--brand-2);">0%</div>
+                <span class="kpi-hint" id="iHintConf">Mostrar todas</span>
+              </div>
+            </div>
+            <div class="card edit-only">
+              <h3>WindVision — Nova Inspeção &amp; Telemetria de Pá</h3>
+              <form class="form-grid" id="inspForm">
+                <input id="iBlade" placeholder="Blade ID (ex.: DW-NE-T14-A)" required />
+                <input id="iOs" placeholder="O.S. vinculada (ex.: OS-804)" required />
+                <select id="iZone"><option>Raiz (0–10m)</option><option>Meio (10–40m)</option><option>Ponta (40–70m)</option><option>Bordo de Ataque</option><option>Bordo de Fuga</option></select>
+                <select id="iSev"><option>Leve</option><option>Moderada</option><option>Crítica</option></select>
+                <input id="iConf" type="number" min="1" max="100" placeholder="Confiança IA (%)" value="91" required />
+                <input id="iFind" placeholder="Achado técnico" required />
+                <input id="iCmp" placeholder="Comparativo histórico" required />
+                <input id="iPhoto" type="file" accept="image/*" />
+                <button class="btn" type="submit">Registrar Inspeção</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="between">
+                <h3>Fila de Inspeções &amp; Validação</h3>
+                <div class="flex">
+                  <select id="inspValFilter" style="width:auto;min-width:190px;" onchange="inspCardFilter='';render()">
+                    <option value="">Todos status</option>
+                    <option>Pendente validação</option>
+                    <option>Validado por engenheiro</option>
+                    <option>Rejeitado / Reinspecionar</option>
+                  </select>
+                  <button class="btn-sec" onclick="csv('inspecoes')">CSV</button>
+                </div>
+              </div>
+              <table>
+                <thead><tr><th>Evidência</th><th>Blade ID / O.S.</th><th>Zona &amp; Achado</th><th>IA</th><th>Comparativo</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="iBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view" id="v-qualidade">
+            <div class="grid-4">
+              <div class="card kpi-btn" id="rCardOpen" role="button" tabindex="0" onclick="toggleRncCard('Aberta')">
+                <div class="muted">RNCs Abertas</div>
+                <div class="kpi" id="rKpiOpen" style="color:var(--err);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="rCardAud" role="button" tabindex="0" onclick="toggleRncCard('Em auditoria')">
+                <div class="muted">Em Auditoria</div>
+                <div class="kpi" id="rKpiAud" style="color:var(--warn);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="rCardDone" role="button" tabindex="0" onclick="toggleRncCard('Encerrada')">
+                <div class="muted">Encerradas</div>
+                <div class="kpi" id="rKpiDone" style="color:var(--ok);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="rCardCrit" role="button" tabindex="0" onclick="toggleRncCard('Crítica')">
+                <div class="muted">Críticas Ativas</div>
+                <div class="kpi" id="rKpiCrit" style="color:var(--brand-2);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+            </div>
+            <div class="card edit-only">
+              <h3>Abrir RNC &amp; Plano de Ação (CAPA)</h3>
+              <form class="form-grid" id="rncForm">
+                <input id="rCod" placeholder="Código (ex.: RNC-45)" required />
+                <input id="rOs" placeholder="O.S. / Lote" required />
+                <select id="rSev"><option>Menor</option><option>Maior</option><option>Crítica</option></select>
+                <input id="rDue" type="date" required />
+                <input id="rSign" placeholder="Responsável" required />
+                <input id="rChk" placeholder="Desvio / Procedimento" required />
+                <input id="rCapa" class="span-2" placeholder="Ação corretiva / bloqueio imediato (CAPA)" required />
+                <button class="btn" type="submit">Salvar RNC</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="between">
+                <h3>Gestão de Não Conformidades</h3>
+                <div class="flex">
+                  <select id="rncFilter" style="width:auto;min-width:160px;" onchange="rncCritOnly=false;render()"><option value="">Todos status</option><option>Aberta</option><option>Em auditoria</option><option>Encerrada</option></select>
+                  <select id="rncSevFilter" style="width:auto;min-width:160px;" onchange="rncCritOnly=false;render()"><option value="">Todas severidades</option><option>Menor</option><option>Maior</option><option>Crítica</option></select>
+                  <button class="btn-sec" onclick="csv('rnc')">CSV</button>
+                </div>
+              </div>
+              <table>
+                <thead><tr><th>RNC / O.S.</th><th>Desvio &amp; CAPA</th><th>Severidade</th><th>Prazo</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="rBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view" id="v-equipes">
+            <div class="grid-4">
+              <div class="card kpi-btn" id="tCardField" role="button" tabindex="0" onclick="toggleTeamCard('Em campo')">
+                <div class="muted">Técnicos em Campo</div>
+                <div class="kpi" id="tKpiField" style="color:var(--ok);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="tCardExp" role="button" tabindex="0" onclick="toggleTeamCard('Vencida')">
+                <div class="muted">Certificações Vencidas</div>
+                <div class="kpi" id="tKpiExp" style="color:var(--err);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="tCardSoon" role="button" tabindex="0" onclick="toggleTeamCard('Vencendo')">
+                <div class="muted">Vencendo ≤ 60d</div>
+                <div class="kpi" id="tKpiSoon" style="color:var(--warn);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="tCardHrs" role="button" tabindex="0" onclick="toggleTeamCard('all')">
+                <div class="muted">Horas Acumuladas</div>
+                <div class="kpi" id="tKpiHrs" style="color:var(--brand-2);">0h</div>
+                <span class="kpi-hint">Mostrar todos</span>
+              </div>
+            </div>
+            <div class="card edit-only">
+              <h3>Cadastrar Técnico &amp; Credenciais</h3>
+              <form class="form-grid" id="teamForm">
+                <input id="tName" placeholder="Nome completo" required />
+                <input id="tRole" placeholder="Função (ex.: Acesso por Corda N3)" required />
+                <input id="tCert" placeholder="IRATA / NR-35 / GWO" required />
+                <input id="tExp" type="date" required />
+                <select id="tAvail"><option>Em campo</option><option>Standby</option><option>Afastado</option></select>
+                <input id="tHrs" type="number" min="0" placeholder="Horas" required />
+                <input id="tProj" placeholder="Projeto / O.S." required />
+                <button class="btn" type="submit">Adicionar</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="between">
+                <h3>Conformidade de Equipes em Campo</h3>
+                <select id="teamCertFilter" style="width:auto;min-width:170px;" onchange="teamAvailFilter='';render()">
+                  <option value="">Todas credenciais</option>
+                  <option value="Válida">Válida</option>
+                  <option value="Vencendo">Vencendo ≤ 60d</option>
+                  <option value="Vencida">Vencida</option>
+                </select>
+              </div>
+              <table>
+                <thead><tr><th>Técnico</th><th>Certificações</th><th>Validade</th><th>Status Cert.</th><th>Disponibilidade</th><th>Horas / O.S.</th><th class="edit-only">Ação</th></tr></thead>
+                <tbody id="tBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view" id="v-metas">
+            <div class="grid-4">
+              <div class="card kpi-btn" id="mCardTotal" role="button" tabindex="0" onclick="toggleMetaCard('all')">
+                <div class="muted">Metas Ativas</div>
+                <div class="kpi" id="mKpiTotal">0</div>
+                <span class="kpi-hint">Mostrar todas</span>
+              </div>
+              <div class="card kpi-btn" id="mCardOk" role="button" tabindex="0" onclick="toggleMetaCard('ok')">
+                <div class="muted">No Prazo (≥ 75%)</div>
+                <div class="kpi" id="mKpiOk" style="color:var(--ok);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="mCardWarn" role="button" tabindex="0" onclick="toggleMetaCard('warn')">
+                <div class="muted">Em Atenção</div>
+                <div class="kpi" id="mKpiWarn" style="color:var(--warn);">0</div>
+                <span class="kpi-hint">Clique para filtrar</span>
+              </div>
+              <div class="card kpi-btn" id="mCardAvg" role="button" tabindex="0" onclick="toggleMetaCard('all')">
+                <div class="muted">Média de Execução</div>
+                <div class="kpi" id="mKpiAvg" style="color:var(--brand-2);">0%</div>
+                <span class="kpi-hint">Limpar filtro</span>
+              </div>
+            </div>
+            <div class="card edit-only">
+              <h3>Nova Meta Operacional</h3>
+              <form class="form-grid" id="metaForm">
+                <input id="mTitle" class="span-2" placeholder="Descrição da meta" required />
+                <input id="mOwner" placeholder="Responsável" required />
+                <input id="mUnit" placeholder="Unidade (O.S., %, h)" value="%" required />
+                <input id="mDue" type="date" required />
+                <input id="mCur" type="number" min="0" placeholder="Atual" required />
+                <input id="mTgt" type="number" min="1" placeholder="Alvo" required />
+                <button class="btn" type="submit">Salvar Meta</button>
+              </form>
+            </div>
+            <div class="card"><h3>OKRs &amp; Metas de Campo</h3><div class="meta-grid" id="mList"></div></div>
+          </section>
+
+          <section class="view" id="v-financeiro">
+            <div class="grid-4">
+              <div class="card"><div class="muted">Total de Receitas</div><div class="kpi" id="finRecTotal" style="color:var(--ok);">R$ 0</div></div>
+              <div class="card"><div class="muted">Total de Despesas</div><div class="kpi" id="finDesTotal" style="color:var(--err);">R$ 0</div></div>
+              <div class="card"><div class="muted">Saldo Líquido</div><div class="kpi" id="finSaldo">R$ 0</div></div>
+              <div class="card"><div class="muted">Margem Líquida</div><div class="kpi" id="finMargem" style="color:var(--brand-2);">0%</div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card"><div class="between"><h3>Receita vs. Despesa por Projeto</h3><span class="tag t-info" id="finProjCount">0 projetos</span></div><div class="chart-box"><canvas id="chFinModProj"></canvas></div></div>
+              <div class="card"><h3>Composição do Fluxo</h3><div class="chart-box"><canvas id="chFinModMix"></canvas></div></div>
+            </div>
+            <div class="card edit-only">
+              <h3>Lançamento Financeiro</h3>
+              <form class="form-grid" id="finForm">
+                <select id="fType"><option>Receita</option><option>Despesa</option></select>
+                <input id="fProj" placeholder="Projeto" required />
+                <input id="fDesc" placeholder="Descrição" required />
+                <input id="fVal" type="number" step="0.01" min="0" placeholder="Valor" required />
+                <button class="btn" type="submit">Lançar</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="between">
+                <div class="flex">
+                  <h3>Fluxo Financeiro</h3>
+                  <select id="finTypeFilter" style="width:auto;min-width:140px;" onchange="render()">
+                    <option value="">Todos tipos</option>
+                    <option>Receita</option>
+                    <option>Despesa</option>
+                  </select>
+                </div>
+                <button class="btn-sec" onclick="csv('financeiro')">CSV</button>
+              </div>
+              <table>
+                <thead><tr><th>Tipo</th><th>Projeto</th><th>Descrição</th><th>Valor</th><th class="edit-only">Ação</th></tr></thead>
+                <tbody id="fBody"></tbody>
+                <tfoot><tr><td colspan="3"><strong>Conta Total (Saldo Filtrado)</strong></td><td colspan="2"><strong id="finFootTotal">R$ 0</strong></td></tr></tfoot>
+              </table>
+            </div>
+          </section>
+
+          <section class="view" id="v-ativos">
+            <div class="card edit-only"><h3>Cadastrar Ativo Imobilizado</h3><form class="form-grid" id="atvForm"><input id="aTag" placeholder="Patrimônio" required /><input id="aName" placeholder="Ativo" required /><input id="aOwner" placeholder="Responsável" required /><input id="aVal" type="number" step="0.01" min="0" placeholder="Valor" required /><button class="btn" type="submit">Adicionar</button></form></div>
+            <div class="card"><div class="between"><h3>Inventário Patrimonial</h3><button class="btn-sec" onclick="csv('ativos')">CSV</button></div><table><thead><tr><th>Patrimônio</th><th>Ativo</th><th>Responsável</th><th>Valor</th><th class="edit-only">Ação</th></tr></thead><tbody id="aBody"></tbody></table></div>
+          </section>
+
+          <section class="view" id="v-usuarios">
+            <div class="card edit-only"><h3>Criar Novo Usuário</h3><form class="form-grid" id="userForm"><input id="nuUser" placeholder="login" required /><input id="nuName" placeholder="Nome completo" required /><input id="nuPass" placeholder="Senha" required /><select id="nuRole"><option>Admin</option><option>Engenheiro</option><option>Técnico</option><option>Financeiro</option><option>Visualizador</option></select><button class="btn" type="submit">Adicionar Usuário</button></form></div>
+            <div class="card"><div class="between"><h3>Matriz de Permissões (Ver / Editar)</h3><div class="flex"><select id="permUserSel" style="width:auto;min-width:210px;"></select><button class="btn-sec edit-only" type="button" onclick="applyPreset('Admin')">Preset Admin</button><button class="btn-sec edit-only" type="button" onclick="applyPreset('Visualizador')">Só Leitura</button></div></div><table class="perm-tbl"><thead><tr><th>Módulo</th><th>Pode Ver</th><th>Pode Editar</th></tr></thead><tbody id="permBody"></tbody></table></div>
+          </section>
+
+          <section class="view" id="v-auditoria"><div class="card"><h3>Log de Auditoria</h3><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Módulo</th><th>Evento</th></tr></thead><tbody id="auditBody"></tbody></table></div></section>
+          <section class="view" id="v-config"><div class="card"><h3>Logo Customizada &amp; Backup</h3><form class="form-grid" id="cfgForm"><input id="cLogo" placeholder="logo-branco.png" /><input id="cFile" type="file" accept="image/*" /><div class="flex"><button class="btn edit-only" style="width:auto;" type="submit">Aplicar</button><button class="btn-sec edit-only" type="button" id="useSvgBtn">Usar SVG Padrão</button><button class="btn-sec" type="button" id="resetDemoBtn">Restaurar Demo</button><button class="btn-sec" type="button" id="expJson">Backup JSON</button></div></form></div></section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVA ORDEM DE SERVIÇO -->
+  <div class="modal-bg" id="osModal">
+    <div class="modal">
+      <div class="between">
+        <h3>Nova Ordem de Serviço</h3>
+        <button type="button" class="btn-sec" onclick="closeModal('osModal')">Fechar</button>
+      </div>
+      <form class="modal-form-grid" id="osForm">
+        <div class="field" style="margin-bottom:0;"><label for="oCod">Código</label><input id="oCod" placeholder="Ex.: OS-825" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oCli">Cliente</label><input id="oCli" placeholder="Parque / Operadora" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oTeam">Equipe</label><input id="oTeam" placeholder="Ex.: Delta 01" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oHrs">Horas</label><input id="oHrs" type="number" step="0.5" min="0" placeholder="Ex.: 48" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oMat">Materiais</label><input id="oMat" placeholder="Resina, tecido..." required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oStage">Etapa</label><input id="oStage" placeholder="Preparação, Cura..." required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oPct">Progresso (%)</label><input id="oPct" type="number" min="0" max="100" placeholder="0 a 100" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="oApr">Status inicial</label><select id="oApr"><option value="Pendente">Aguardando aceite</option><option value="Aprovado">Pendente (aceita)</option></select></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-sec" onclick="closeModal('osModal')">Cancelar</button>
+          <button class="btn" style="width:auto;" type="submit">Criar O.S.</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="alertsModal"><div class="modal"><div class="between"><h3>Notificações &amp; Alertas</h3><button class="btn-sec" id="closeAlerts">Fechar</button></div><div id="alertsList" style="margin-top:12px;"></div></div></div>
+
+  <!-- MODAL LAUDO INSPEÇÃO IA -->
+  <div class="modal-bg" id="inspModal">
+    <div class="modal">
+      <div class="between"><h3 id="inspModalTitle">Laudo de Inspeção IA</h3><button class="btn-sec" onclick="closeModal('inspModal')">Fechar</button></div>
+      <div id="inspModalMeta" class="muted" style="margin-top:8px;"></div>
+      <div class="field" style="margin-top:12px;"><label for="inspNotes">Parecer Técnico / Observações</label><textarea id="inspNotes"></textarea></div>
+      <div class="flex" style="justify-content:flex-end;">
+        <button class="btn-del" id="btnRejectInsp">Rejeitar / Reinspecionar</button>
+        <button class="btn-ok" id="btnApproveInsp">Validar Inspeção</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHE RNC -->
+  <div class="modal-bg" id="rncModal">
+    <div class="modal">
+      <div class="between"><h3 id="rncModalTitle">Detalhe da RNC</h3><button class="btn-sec" onclick="closeModal('rncModal')">Fechar</button></div>
+      <div id="rncModalMeta" class="muted" style="margin-top:8px;"></div>
+      <div class="field" style="margin-top:12px;"><label for="rncCapaEdit">Plano de Ação Corretiva (CAPA)</label><textarea id="rncCapaEdit"></textarea></div>
+      <div class="field"><label for="rncClosureEdit">Evidência de Encerramento / Bloqueio</label><textarea id="rncClosureEdit"></textarea></div>
+      <div class="flex" style="justify-content:flex-end;">
+        <button class="btn-sec" id="btnSaveRncCapa">Salvar CAPA</button>
+        <button class="btn-ok" id="btnCloseRnc">Encerrar RNC</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    (() => {
+      const c = $('bgCanvas');
+      if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = c.getContext('2d');
+      let w, h, dpr, waves;
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = c.offsetWidth; h = c.offsetHeight;
+        c.width = Math.max(1, Math.floor(w * dpr));
+        c.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        waves = Array.from({ length: 14 }, (_, i) => ({ y: (h / 15) * (i + 1), amp: 14 + (i % 4) * 9, freq: 0.003 + (i % 3) * 0.0011, speed: 0.006 + (i % 5) * 0.0025, phase: i * 0.8, alpha: 0.05 + (i % 3) * 0.03 }));
+      };
+      resize(); window.addEventListener('resize', resize);
+      let t = 0;
+      const draw = () => {
+        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(148,163,184,0.035)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        waves.forEach(wv => {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 18) { const y = wv.y + Math.sin(x * wv.freq + t * wv.speed + wv.phase) * wv.amp; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+          ctx.strokeStyle = `rgba(56, 189, 248, ${wv.alpha})`; ctx.stroke();
+        });
+        t += 1; requestAnimationFrame(draw);
+      };
+      draw();
+    })();
+
+    const KEY = 'deltawind_rbac_v15';
+    const LEGACY_KEYS = ['deltawind_rbac_v14'];
+    const clone = obj => typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+    const GROUPS = [
+      { title: 'Operação', items: [
+        { id: 'dashboard', label: 'Visão Executiva', icon: '<path d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-12h8V3h-8v6z"/>' },
+        { id: 'parques', label: 'Blade ID (Pás)', icon: '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>' },
+        { id: 'os', label: 'Ordens (O.S.)', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>' }
+      ]},
+      { title: 'Qualidade & Campo', items: [
+        { id: 'inspecoes', label: 'Inspeções IA', icon: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>' },
+        { id: 'qualidade', label: 'Qualidade (RNC)', icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+        { id: 'equipes', label: 'Equipes', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+        { id: 'metas', label: 'Metas', icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>' }
+      ]},
+      { title: 'Gestão', items: [
+        { id: 'financeiro', label: 'Financeiro', icon: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+        { id: 'ativos', label: 'Ativos', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/>' },
+        { id: 'auditoria', label: 'Auditoria', icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' }
+      ]}
+    ];
+    const MODULES = GROUPS.flatMap(g => g.items);
+    const ALL_MOD_IDS = [...MODULES.map(m => m.id), 'usuarios', 'config'];
+    const fullPerms = (v = true, e = true) => Object.fromEntries(ALL_MOD_IDS.map(id => [id, { v, e }]));
+    const permsByRole = role => {
+      if (role === 'Admin') return fullPerms(true, true);
+      if (role === 'Visualizador') return fullPerms(true, false);
+      if (role === 'Financeiro') return { ...fullPerms(false, false), dashboard: { v: true, e: false }, financeiro: { v: true, e: true }, ativos: { v: true, e: true }, auditoria: { v: true, e: false } };
+      if (role === 'Engenheiro') return { ...fullPerms(false, false), dashboard: { v: true, e: false }, parques: { v: true, e: true }, os: { v: true, e: true }, inspecoes: { v: true, e: true }, qualidade: { v: true, e: true }, metas: { v: true, e: false }, auditoria: { v: true, e: false } };
+      return { ...fullPerms(false, false), dashboard: { v: true, e: false }, parques: { v: true, e: false }, os: { v: true, e: true }, inspecoes: { v: true, e: true } };
+    };
+
+    const SEED = {
+      config: { logo: '', logoDataUrl: '' },
+      offlineQueue: 2,
+      users: [
+        { user: 'admin', name: 'Diretoria Deltha Wind', pass: 'delta2026', role: 'Admin', perms: permsByRole('Admin') },
+        { user: 'carlos', name: 'Carlos Henrique', pass: '1234', role: 'Engenheiro', perms: permsByRole('Engenheiro') },
+        { user: 'rafael', name: 'Rafael Souza', pass: '1234', role: 'Técnico', perms: permsByRole('Técnico') },
+        { user: 'marina', name: 'Marina Costa', pass: '1234', role: 'Visualizador', perms: permsByRole('Visualizador') }
+      ],
+      blades: [
+        { code: 'DW-NE-T14-A', park: 'Ventos do Nordeste', turb: 'T-14', model: 'Vestas V150', sev: 'Moderada' },
+        { code: 'DW-NE-T14-B', park: 'Ventos do Nordeste', turb: 'T-14', model: 'Vestas V150', sev: 'OK' },
+        { code: 'DW-SL-T03-C', park: 'Complexo Serra Azul', turb: 'T-03', model: 'Siemens SG 4.5', sev: 'Crítica' },
+        { code: 'DW-LR-T22-A', park: 'Usina Litoral Sul', turb: 'T-22', model: 'Nordex N149', sev: 'Leve' },
+        { code: 'DW-LR-T22-B', park: 'Usina Litoral Sul', turb: 'T-22', model: 'Nordex N149', sev: 'OK' },
+        { code: 'DW-NE-T19-C', park: 'Ventos do Nordeste', turb: 'T-19', model: 'Vestas V150', sev: 'Crítica' },
+        { code: 'DW-SC-T07-A', park: 'Parque Santa Clara', turb: 'T-07', model: 'GE Cypress 5.3', sev: 'OK' },
+        { code: 'DW-SC-T07-B', park: 'Parque Santa Clara', turb: 'T-07', model: 'GE Cypress 5.3', sev: 'Leve' },
+        { code: 'DW-LR-T25-C', park: 'Usina Litoral Sul', turb: 'T-25', model: 'Nordex N149', sev: 'Moderada' }
+      ],
+      os: [
+        { cod: 'OS-804', cli: 'Ventos do Nordeste', team: 'Delta 01', hrs: 112, mat: 'Resina epóxi, tecido', stage: 'Cura', pct: 80, apr: 'Aprovado' },
+        { cod: 'OS-809', cli: 'Serra Azul', team: 'Delta 02', hrs: 64, mat: 'Kit estrutural', stage: 'Preparação', pct: 45, apr: 'Pendente' },
+        { cod: 'OS-812', cli: 'Litoral Sul', team: 'Delta 03', hrs: 38, mat: 'Selante UV', stage: 'Inspeção final', pct: 90, apr: 'Pendente' },
+        { cod: 'OS-816', cli: 'Santa Clara', team: 'Delta 01', hrs: 94, mat: 'Fibra de vidro, gelcoat', stage: 'Laminação', pct: 65, apr: 'Aprovado' },
+        { cod: 'OS-818', cli: 'Ventos do Nordeste', team: 'Delta 04', hrs: 52, mat: 'LPU bordo de ataque', stage: 'Aplicação', pct: 55, apr: 'Aprovado' },
+        { cod: 'OS-820', cli: 'Parque Santa Clara', team: 'Delta 03', hrs: 76, mat: 'Laminação completa', stage: 'Entregue', pct: 100, apr: 'Aprovado' }
+      ],
+      inspecoes: [
+        { photo: '', blade: 'DW-SL-T03-C', os: 'OS-809', zone: 'Raiz (0–10m)', sev: 'Crítica', conf: 96, find: 'Fissura longitudinal 14m da raiz', cmp: 'Nova ocorrência', val: 'Pendente validação', notes: '' },
+        { photo: '', blade: 'DW-NE-T14-A', os: 'OS-804', zone: 'Bordo de Ataque', sev: 'Moderada', conf: 92, find: 'Erosão de bordo (9 cm)', cmp: '+2 cm vs. ciclo anterior', val: 'Validado por engenheiro', notes: 'Liberado para reparo com LPU no próximo turno.' },
+        { photo: '', blade: 'DW-NE-T19-C', os: 'OS-818', zone: 'Ponta (40–70m)', sev: 'Crítica', conf: 89, find: 'Delaminação em bordo de fuga', cmp: 'Agravou vs. Q3', val: 'Pendente validação', notes: '' },
+        { photo: '', blade: 'DW-LR-T25-C', os: 'OS-812', zone: 'Meio (10–40m)', sev: 'Moderada', conf: 94, find: 'Marca de descarga atmosférica', cmp: 'Sem histórico', val: 'Validado por engenheiro', notes: 'Continuidade SPDA verificada.' },
+        { photo: '', blade: 'DW-SC-T07-B', os: 'OS-816', zone: 'Bordo de Fuga', sev: 'Leve', conf: 86, find: 'Microbolhas em gelcoat', cmp: 'Estável', val: 'Validado por engenheiro', notes: 'Monitorar na próxima campanha.' }
+      ],
+      rnc: [
+        { cod: 'RNC-41', os: 'OS-816', sev: 'Crítica', due: '2026-12-26', chk: 'Umidade em laminação (>70%)', capa: 'Suspender aplicação de resina e ventilar nacela/pá.', sign: 'Carlos Henrique', st: 'Aberta', closure: '' },
+        { cod: 'RNC-42', os: 'OS-804', sev: 'Maior', due: '2026-12-29', chk: 'Calibração de termohigrômetro', capa: 'Substituir por unidade calibrada RBC #TH-19.', sign: 'Carlos Henrique', st: 'Em auditoria', closure: '' },
+        { cod: 'RNC-38', os: 'OS-804', sev: 'Menor', due: '2026-12-10', chk: 'Checklist de ancoragem', capa: 'Reinstrução da dupla antes da subida.', sign: 'Rafael Souza', st: 'Encerrada', closure: 'Assinado pelo supervisor IRATA.' },
+        { cod: 'RNC-44', os: 'OS-809', sev: 'Maior', due: '2026-12-24', chk: 'Divergência de lote de resina', capa: 'Segregar lote no almoxarifado e acionar fornecedor.', sign: 'Marina Costa', st: 'Aberta', closure: '' },
+        { cod: 'RNC-39', os: 'OS-812', sev: 'Menor', due: '2026-12-14', chk: 'Registro fotográfico incompleto', capa: 'Padronizar captura com escala métrica.', sign: 'Diego Tavares', st: 'Encerrada', closure: 'Fotos anexadas ao dossiê.' }
+      ],
+      equipes: [
+        { name: 'Rafael Souza', role: 'Supervisor Acesso Corda', cert: 'IRATA N3 • NR-35', exp: '2027-09-15', avail: 'Em campo', hrs: 158, proj: 'OS-804' },
+        { name: 'Lucas Mendes', role: 'Técnico Compósitos', cert: 'IRATA N2 • NR-35', exp: '2026-11-10', avail: 'Em campo', hrs: 134, proj: 'OS-809' },
+        { name: 'Diego Tavares', role: 'Inspetor END / Drone', cert: 'GWO • NR-35', exp: '2027-04-22', avail: 'Standby', hrs: 120, proj: 'OS-812' },
+        { name: 'Bruna Almeida', role: 'Líder de Reparo', cert: 'IRATA N3 • GWO', exp: '2027-12-01', avail: 'Em campo', hrs: 146, proj: 'OS-816' },
+        { name: 'Thiago Rocha', role: 'Especialista SPDA', cert: 'NR-35 • SPDA', exp: '2026-08-05', avail: 'Afastado', hrs: 98, proj: 'OS-819' },
+        { name: 'Camila Freitas', role: 'Técnica Laminação', cert: 'IRATA N2 • NR-35', exp: '2027-06-19', avail: 'Em campo', hrs: 115, proj: 'OS-818' }
+      ],
+      metas: [
+        { title: 'Concluir 36 O.S. no trimestre', owner: 'Antonio Mascarenhas', unit: 'O.S.', due: '2026-12-31', cur: 29, tgt: 36 },
+        { title: 'Validação de inspeções IA em até 24h', owner: 'Carlos Henrique', unit: '%', due: '2026-12-31', cur: 92, tgt: 100 },
+        { title: 'Reduzir RNCs críticas em campo', owner: 'Qualidade', unit: 'RNC', due: '2027-01-31', cur: 3, tgt: 5 }
+      ],
+      financeiro: [
+        { type: 'Receita', proj: 'OS-804', desc: 'Medição 2ª etapa', val: 420000 },
+        { type: 'Receita', proj: 'OS-809', desc: 'Mobilização', val: 195000 },
+        { type: 'Receita', proj: 'OS-812', desc: 'Inspeção & selagem', val: 148000 },
+        { type: 'Receita', proj: 'OS-816', desc: 'Laminação estrutural', val: 310000 },
+        { type: 'Despesa', proj: 'OS-804', desc: 'Resinas e logística', val: 138000 },
+        { type: 'Despesa', proj: 'OS-809', desc: 'Insumos e campo', val: 84000 },
+        { type: 'Despesa', proj: 'OS-812', desc: 'Equipe e deslocamento', val: 52000 },
+        { type: 'Despesa', proj: 'OS-816', desc: 'Materiais compostos', val: 112000 }
+      ],
+      ativos: [
+        { tag: 'DW-DRN-04', name: 'Drone Matrice RTK 61MP', owner: 'Delta 01', val: 145000 },
+        { tag: 'DW-EQP-11', name: 'Kit Resgate IRATA', owner: 'Delta 02', val: 32500 },
+        { tag: 'DW-VEI-02', name: 'Pick-up 4x4 Campo', owner: 'Nordeste', val: 198000 },
+        { tag: 'DW-INS-07', name: 'Ultrassom Portátil Pás', owner: 'Engenharia', val: 86000 },
+        { tag: 'DW-VEI-05', name: 'Van Apoio Operacional', owner: 'Delta 04', val: 164000 }
+      ],
+      audit: [
+        { ts: '21/12/2026 20:10', usr: 'admin', mod: 'Ordens', msg: 'Aprovou OS-816 (Santa Clara)' },
+        { ts: '21/12/2026 19:40', usr: 'carlos', mod: 'Inspeções IA', msg: 'Enviou DW-SL-T03-C para validação' },
+        { ts: '21/12/2026 16:15', usr: 'admin', mod: 'Financeiro', msg: 'Receita OS-804 (R$ 420.000,00)' },
+        { ts: '20/12/2026 14:05', usr: 'carlos', mod: 'Qualidade', msg: 'Registrou RNC-44' }
+      ]
+    };
+
+    const db = (() => {
+      try {
+        let raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (!raw) {
+          for (const lk of LEGACY_KEYS) {
+            const legacy = JSON.parse(localStorage.getItem(lk) || 'null');
+            if (legacy && Array.isArray(legacy.users)) {
+              raw = legacy;
+              localStorage.setItem(KEY, JSON.stringify(raw));
+              break;
+            }
+          }
+        }
+        return raw && Array.isArray(raw.users) ? { ...clone(SEED), ...raw, config: { ...SEED.config, ...(raw.config || {}) } } : clone(SEED);
+      } catch {
+        return clone(SEED);
+      }
+    })();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    let curUser = null, curView = 'dashboard', searchVal = '', activeInspIdx = null, activeRncIdx = null;
+    let osColFilter = '';
+    let inspCardFilter = '';
+    let rncCritOnly = false;
+    let teamAvailFilter = '';
+    let metaBandFilter = '';
+
+    const canView = m => !!curUser?.perms?.[m]?.v;
+    const canEdit = m => !!curUser?.perms?.[m]?.e;
+    const osColOf = o => o.apr !== 'Aprovado' ? 'aceite' : ((+o.pct || 0) >= 100 ? 'concluido' : 'pendente');
+
+    function certStatus(expStr) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const exp = new Date(`${expStr}T00:00:00`);
+      if (Number.isNaN(exp.getTime())) return { label: 'Sem data', cls: 't-info' };
+      const diffDays = Math.ceil((exp - today) / 86400000);
+      if (diffDays < 0) return { label: 'Vencida', cls: 't-err' };
+      if (diffDays <= 60) return { label: 'Vencendo', cls: 't-warn' };
+      return { label: 'Válida', cls: 't-ok' };
+    }
+
+    function getQuery() { return searchVal.trim().toLowerCase(); }
+    function hi(text) {
+      const raw = String(text ?? '');
+      const terms = getQuery().split(/\s+/).filter(Boolean);
+      if (!terms.length) return esc(raw);
+      const pattern = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      return esc(raw).replace(new RegExp(`(${pattern})`, 'ig'), '<mark class="hl">$1</mark>');
+    }
+    function syncSearchInputs(val) { searchVal = val; if ($('moduleSearch')) $('moduleSearch').value = val; render(); }
+
+    function logAudit(mod, msg) { db.audit = [{ ts: new Date().toLocaleString('pt-BR'), usr: curUser?.user || 'sys', mod, msg }, ...(db.audit || [])].slice(0, 80); }
+    function toast(msg) { const t = $('toast'); if (!t) return; t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2400); }
+    function destroyChart(el) { if (!el) return; const existing = Chart.getChart(el); if (existing) existing.destroy(); }
+    window.closeModal = id => $(id)?.classList.remove('open');
+    window.openOsModal = () => {
+      if (!canEdit('os')) { toast('Sem permissão para criar O.S.'); return; }
+      $('osForm')?.reset();
+      $('osModal')?.classList.add('open');
+      setTimeout(() => $('oCod')?.focus(), 20);
+    };
+
+    window.toggleOsColFilter = col => { osColFilter = osColFilter === col ? '' : col; render(); };
+    window.toggleInspCard = mode => {
+      if (mode === 'all') { inspCardFilter = ''; if ($('inspValFilter')) $('inspValFilter').value = ''; render(); toast('Mostrando todas as inspeções.'); return; }
+      inspCardFilter = inspCardFilter === mode ? '' : mode;
+      if ($('inspValFilter')) {
+        if (mode === 'pend') $('inspValFilter').value = inspCardFilter === 'pend' ? 'Pendente validação' : '';
+        if (mode === 'ok') $('inspValFilter').value = inspCardFilter === 'ok' ? 'Validado por engenheiro' : '';
+        if (mode === 'crit') $('inspValFilter').value = '';
+      }
+      render();
+    };
+    window.toggleRncCard = target => {
+      if (target === 'Crítica') { rncCritOnly = !rncCritOnly; if ($('rncFilter')) $('rncFilter').value = ''; if ($('rncSevFilter')) $('rncSevFilter').value = rncCritOnly ? 'Crítica' : ''; }
+      else { rncCritOnly = false; if ($('rncSevFilter')) $('rncSevFilter').value = ''; if ($('rncFilter')) $('rncFilter').value = $('rncFilter').value === target ? '' : target; }
+      render();
+    };
+    window.toggleTeamCard = mode => {
+      if (mode === 'all') { teamAvailFilter = ''; if ($('teamCertFilter')) $('teamCertFilter').value = ''; render(); toast('Mostrando toda a equipe.'); return; }
+      if (mode === 'Em campo') { teamAvailFilter = teamAvailFilter === 'Em campo' ? '' : 'Em campo'; if ($('teamCertFilter')) $('teamCertFilter').value = ''; }
+      else { teamAvailFilter = ''; if ($('teamCertFilter')) $('teamCertFilter').value = $('teamCertFilter').value === mode ? '' : mode; }
+      render();
+    };
+    window.toggleMetaCard = mode => { metaBandFilter = (mode === 'all' || metaBandFilter === mode) ? '' : mode; render(); };
+
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target?.classList?.contains('kpi-btn')) { e.preventDefault(); e.target.click(); }
+    });
+
+    let logoSeq = 0;
+    function hydrateBrands() {
+      const tpl = $('brandTpl');
+      if (!tpl) return;
+      document.querySelectorAll('.brand-slot').forEach(slot => {
+        slot.innerHTML = '';
+        const node = tpl.content.cloneNode(true);
+        const gradId = `dwGrad_${++logoSeq}`;
+        const grad = node.querySelector('.dw-grad');
+        if (grad) grad.id = gradId;
+        node.querySelectorAll('.dw-blade').forEach(p => p.setAttribute('fill', `url(#${gradId})`));
+        slot.appendChild(node);
+      });
+      applyLogo();
+    }
+    function applyLogo() {
+      const src = db.config.logoDataUrl || (db.config.logo || '').trim();
+      document.querySelectorAll('.brand-lockup').forEach(box => {
+        const img = box.querySelector('.custom-logo'), svg = box.querySelector('.brand-svg');
+        if (!src) { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'flex'; return; }
+        const p = new Image();
+        p.onload = () => { img.src = src; img.style.display = 'block'; svg.style.display = 'none'; };
+        p.onerror = () => { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'flex'; };
+        p.src = src;
+      });
+    }
+    function qrSvg(text) {
+      const h = [...String(text)].reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0);
+      let rects = '';
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if ((h >> ((r * 5 + c) % 24)) & 1) rects += `<rect x="${c*6+3}" y="${r*6+3}" width="5" height="5" fill="#0f172a"/>`;
+      return `<div class="qr"><svg width="32" height="32" viewBox="0 0 34 34">${rects}</svg></div>`;
+    }
+    function buildSidebar() {
+      $('sbNav').innerHTML = GROUPS.map(g => {
+        const visible = g.items.filter(m => canView(m.id));
+        if (!visible.length) return '';
+        return `<div class="sb-sec">${esc(g.title)}</div>` + visible.map(m => `<button class="sb-item ${curView === m.id ? 'active' : ''}" data-tip="${esc(m.label)}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">${m.icon}</svg><span class="lbl">${esc(m.label)}</span></button>`).join('');
+      }).join('');
+      $('btnGoUsers').style.display = canView('usuarios') ? 'flex' : 'none';
+      $('btnGoCfg').style.display = canView('config') ? 'flex' : 'none';
+      $('btnGoUsers').classList.toggle('active', curView === 'usuarios');
+      $('btnGoCfg').classList.toggle('active', curView === 'config');
+    }
+    window.go = v => {
+      if (!canView(v)) { toast('Sem permissão para visualizar este módulo.'); return; }
+      curView = v;
+      document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `v-${v}`));
+      const m = MODULES.find(x => x.id === v);
+      $('pageTitle').textContent = m ? m.label : (v === 'usuarios' ? 'Usuários & Permissões' : 'Configurações');
+      const sec = $(`v-${v}`), editable = canEdit(v);
+      sec?.querySelectorAll('.edit-only').forEach(el => el.style.display = editable ? '' : 'none');
+      $('roBanner').style.display = editable ? 'none' : 'block';
+      $('moduleSearchBar').style.display = v === 'config' ? 'none' : 'flex';
+      buildSidebar();
+      render();
+    };
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const projs = [...new Set(db.financeiro.map(f => f.proj))];
+      const recArr = projs.map(p => db.financeiro.filter(f => f.proj === p && f.type === 'Receita').reduce((a, b) => a + +b.val, 0));
+      const desArr = projs.map(p => db.financeiro.filter(f => f.proj === p && f.type === 'Despesa').reduce((a, b) => a + +b.val, 0));
+
+      if (curView === 'dashboard') {
+        destroyChart($('chFin'));
+        new Chart($('chFin'), { type: 'bar', data: { labels: projs, datasets: [{ label: 'Receita', data: recArr, backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Custo', data: desArr, backgroundColor: '#ef4444', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } } });
+        destroyChart($('chTrend'));
+        new Chart($('chTrend'), { type: 'line', data: { labels: ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], datasets: [{ label: 'Faturamento', data: [410000, 490000, 520000, 610000, 690000, recArr.reduce((a,b)=>a+b,0)], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.16)', fill: true, tension: 0.35 }, { label: 'Custos', data: [180000, 210000, 225000, 250000, 265000, desArr.reduce((a,b)=>a+b,0)], borderColor: '#a78bfa', tension: 0.35 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } } });
+        const sevs = ['OK', 'Leve', 'Moderada', 'Crítica'];
+        destroyChart($('chSev'));
+        new Chart($('chSev'), { type: 'doughnut', data: { labels: sevs, datasets: [{ data: sevs.map(s => db.blades.filter(b => b.sev === s).length), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#cbd5e1' } } } } });
+        destroyChart($('chOs'));
+        new Chart($('chOs'), { type: 'bar', data: { labels: db.os.map(o => o.cod), datasets: [{ label: '% Concluído', data: db.os.map(o => o.pct), backgroundColor: '#06b6d4', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { max: 100, ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#cbd5e1' } } } } });
+      }
+      if (curView === 'financeiro') {
+        const recTotal = recArr.reduce((a, b) => a + b, 0), desTotal = desArr.reduce((a, b) => a + b, 0);
+        destroyChart($('chFinModProj'));
+        new Chart($('chFinModProj'), { type: 'bar', data: { labels: projs, datasets: [{ label: 'Receita', data: recArr, backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Despesa', data: desArr, backgroundColor: '#ef4444', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } } });
+        destroyChart($('chFinModMix'));
+        new Chart($('chFinModMix'), { type: 'doughnut', data: { labels: ['Receitas', 'Despesas'], datasets: [{ data: [recTotal, desTotal], backgroundColor: ['#10b981', '#ef4444'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#cbd5e1' } } } } });
+      }
+    }
+
+    window.openInspModal = i => {
+      activeInspIdx = i;
+      const item = db.inspecoes[i]; if (!item) return;
+      $('inspModalTitle').textContent = `Laudo IA — ${item.blade} (${item.os || 'S/ O.S.'})`;
+      $('inspModalMeta').textContent = `Zona: ${item.zone || '-'} • Severidade: ${item.sev || '-'} • Confiança: ${item.conf || 90}% • Status: ${item.val}`;
+      $('inspNotes').value = item.notes || '';
+      $('inspNotes').disabled = !canEdit('inspecoes');
+      $('btnApproveInsp').style.display = canEdit('inspecoes') ? '' : 'none';
+      $('btnRejectInsp').style.display = canEdit('inspecoes') ? '' : 'none';
+      $('inspModal').classList.add('open');
+    };
+    $('btnApproveInsp').onclick = () => {
+      const item = db.inspecoes[activeInspIdx]; if (!item) return;
+      item.val = 'Validado por engenheiro'; item.notes = $('inspNotes').value.trim();
+      logAudit('Inspeções IA', `Validou laudo de ${item.blade}`); save(); closeModal('inspModal'); render(); toast('Inspeção validada.');
+    };
+    $('btnRejectInsp').onclick = () => {
+      const item = db.inspecoes[activeInspIdx]; if (!item) return;
+      item.val = 'Rejeitado / Reinspecionar'; item.notes = $('inspNotes').value.trim();
+      logAudit('Inspeções IA', `Solicitou reinspeção de ${item.blade}`); save(); closeModal('inspModal'); render(); toast('Marcado para reinspeção.');
+    };
+
+    window.openRncModal = i => {
+      activeRncIdx = i;
+      const r = db.rnc[i]; if (!r) return;
+      $('rncModalTitle').textContent = `${r.cod} — ${r.chk}`;
+      $('rncModalMeta').textContent = `O.S.: ${r.os || '-'} • Severidade: ${r.sev || 'Maior'} • Prazo: ${r.due || '-'} • Status: ${r.st}`;
+      $('rncCapaEdit').value = r.capa || ''; $('rncClosureEdit').value = r.closure || '';
+      const dis = !canEdit('qualidade');
+      $('rncCapaEdit').disabled = dis; $('rncClosureEdit').disabled = dis;
+      $('btnSaveRncCapa').style.display = dis ? 'none' : ''; $('btnCloseRnc').style.display = dis ? 'none' : '';
+      $('rncModal').classList.add('open');
+    };
+    $('btnSaveRncCapa').onclick = () => {
+      const r = db.rnc[activeRncIdx]; if (!r) return;
+      r.capa = $('rncCapaEdit').value.trim(); r.closure = $('rncClosureEdit').value.trim();
+      logAudit('Qualidade', `Atualizou CAPA de ${r.cod}`); save(); closeModal('rncModal'); render(); toast('CAPA salvo.');
+    };
+    $('btnCloseRnc').onclick = () => {
+      const r = db.rnc[activeRncIdx]; if (!r) return;
+      const closure = $('rncClosureEdit').value.trim();
+      if ((r.sev === 'Crítica' || r.sev === 'Maior') && !closure) { toast('Informe a evidência de bloqueio/encerramento.'); return; }
+      r.capa = $('rncCapaEdit').value.trim(); r.closure = closure; r.st = 'Encerrada';
+      logAudit('Qualidade', `Encerrou ${r.cod}`); save(); closeModal('rncModal'); render(); toast('RNC encerrada.');
+    };
+
+    function renderPermMatrix() {
+      const selUser = db.users.find(u => u.user === $('permUserSel').value) || db.users[0];
+      if (!selUser) return;
+      const q = getQuery();
+      const rows = ALL_MOD_IDS.map(id => ({ id, label: MODULES.find(m => m.id === id)?.label || (id === 'usuarios' ? 'Usuários & Permissões' : 'Configurações') }))
+        .filter(r => !q || q.split(/\s+/).every(t => r.label.toLowerCase().includes(t)));
+      $('permBody').innerHTML = rows.length ? rows.map(({ id, label }) => {
+        const p = selUser.perms[id] || { v: false, e: false }, dis = !canEdit('usuarios') ? 'disabled' : '';
+        return `<tr><td><strong>${hi(label)}</strong></td><td><input type="checkbox" ${p.v ? 'checked' : ''} ${dis} onchange="setPerm('${selUser.user}','${id}','v',this.checked)"/></td><td><input type="checkbox" ${p.e ? 'checked' : ''} ${dis} onchange="setPerm('${selUser.user}','${id}','e',this.checked)"/></td></tr>`;
+      }).join('') : '<tr class="empty-row"><td colspan="3">Nenhum módulo encontrado.</td></tr>';
+      if (curView === 'usuarios') $('searchCountTag').textContent = `${rows.length} resultado(s)`;
+    }
+    window.setPerm = (uname, mod, key, val) => { const u = db.users.find(x => x.user === uname); if (!u) return; if (!u.perms[mod]) u.perms[mod] = { v: false, e: false }; u.perms[mod][key] = val; if (key === 'e' && val) u.perms[mod].v = true; if (key === 'v' && !val) u.perms[mod].e = false; logAudit('RBAC', `${uname} -> ${mod}.${key}=${val}`); save(); renderPermMatrix(); if (curUser.user === uname) { buildSidebar(); go(curView); } };
+    window.applyPreset = preset => { const u = db.users.find(x => x.user === $('permUserSel').value); if (!u) return; u.perms = preset === 'Admin' ? fullPerms(true, true) : fullPerms(true, false); logAudit('RBAC', `Preset ${preset} aplicado em ${u.user}`); save(); renderPermMatrix(); if (curUser.user === u.user) { buildSidebar(); go(curView); } toast(`Preset ${preset} aplicado.`); };
+
+    window.acceptOs = i => { db.os[i].apr = 'Aprovado'; logAudit('Ordens', `Aceitou ${db.os[i].cod}`); save(); render(); toast('O.S. aceita e movida para Pendente.'); };
+    window.bumpOs = i => { db.os[i].pct = Math.min(100, (+db.os[i].pct || 0) + 10); logAudit('Ordens', `${db.os[i].cod} -> ${db.os[i].pct}%`); save(); render(); toast('Progresso atualizado.'); };
+    window.finishOs = i => { db.os[i].apr = 'Aprovado'; db.os[i].pct = 100; logAudit('Ordens', `Concluiu ${db.os[i].cod}`); save(); render(); toast('O.S. concluída.'); };
+    window.reopenOs = i => { db.os[i].pct = 80; logAudit('Ordens', `Reabriu ${db.os[i].cod}`); save(); render(); toast('O.S. devolvida para Pendente.'); };
+    window.cycleRnc = i => {
+      const r = db.rnc[i];
+      if (r.st === 'Em auditoria' && (r.sev === 'Crítica' || r.sev === 'Maior') && !r.closure) { openRncModal(i); toast('Adicione evidência para encerrar.'); return; }
+      const order = ['Aberta', 'Em auditoria', 'Encerrada'];
+      r.st = order[(order.indexOf(r.st) + 1) % order.length];
+      logAudit('Qualidade', `${r.cod} -> ${r.st}`); save(); render(); toast(`RNC: ${r.st}`);
+    };
+    window.bumpMeta = (i, delta) => { const m = db.metas[i]; m.cur = Math.max(0, Math.min(m.tgt, (+m.cur || 0) + delta)); logAudit('Metas', `${m.title} (${m.cur}/${m.tgt})`); save(); render(); toast('Meta atualizada.'); };
+
+    function render() {
+      applyLogo();
+      const on = navigator.onLine;
+      $('netTag').textContent = on ? 'Online' : 'Offline';
+      $('netTag').className = `tag ${on ? 't-ok' : 't-err'}`;
+      $('queueTag').textContent = `Fila: ${db.offlineQueue || 0}`;
+      $('queueTag').className = `tag ${db.offlineQueue ? 't-warn' : 't-ok'}`;
+
+      const terms = getQuery().split(/\s+/).filter(Boolean);
+      const match = s => !terms.length || terms.every(t => String(s).toLowerCase().includes(t));
+
+      const rec = db.financeiro.filter(x => x.type === 'Receita').reduce((a, b) => a + +b.val, 0);
+      const des = db.financeiro.filter(x => x.type === 'Despesa').reduce((a, b) => a + +b.val, 0);
+      const saldo = rec - des, margem = rec > 0 ? Math.round((saldo / rec) * 100) : 0;
+      const atv = db.ativos.reduce((a, b) => a + +b.val, 0), aprCount = db.os.filter(o => o.apr === 'Aprovado').length;
+
+      $('kOs').textContent = db.os.length; $('kRec').textContent = brl(rec); $('kDes').textContent = brl(des); $('kAtv').textContent = brl(atv);
+      $('kMargem').textContent = `Margem ${margem}%`;
+      $('kApr').textContent = `${db.os.length ? Math.round((aprCount / db.os.length) * 100) : 0}%`;
+      $('kCrit').textContent = db.blades.filter(b => b.sev === 'Crítica').length;
+      $('kRnc').textContent = db.rnc.filter(r => r.st !== 'Encerrada').length;
+      $('kHrs').textContent = `${db.equipes.reduce((a, b) => a + +b.hrs, 0)}h`;
+
+      $('finRecTotal').textContent = brl(rec); $('finDesTotal').textContent = brl(des); $('finSaldo').textContent = brl(saldo);
+      $('finSaldo').style.color = saldo >= 0 ? 'var(--ok)' : 'var(--err)';
+      $('finMargem').textContent = `${margem}%`;
+      $('finProjCount').textContent = `${new Set(db.financeiro.map(f => f.proj)).size} projetos`;
+
+      const certStats = db.equipes.map(e => certStatus(e.exp).label);
+      const alerts = [
+        ...db.rnc.filter(r => r.st !== 'Encerrada').map(r => `RNC ${r.st.toLowerCase()} [${r.sev || 'Maior'}]: ${r.cod} (${r.chk})`),
+        ...db.equipes.filter(e => certStatus(e.exp).label === 'Vencida').map(e => `Credencial vencida: ${e.name} (${e.cert})`),
+        ...(db.offlineQueue ? [`${db.offlineQueue} registro(s) na fila offline`] : [])
+      ];
+      $('alertBadge').textContent = alerts.length;
+      $('alertsList').innerHTML = alerts.length ? alerts.map(a => `<div class="muted" style="padding:8px 0;border-bottom:1px solid var(--line);">• ${esc(a)}</div>`).join('') : '<p class="muted">Sem alertas.</p>';
+
+      const sf = $('sevFilter')?.value || '';
+      const bladesFiltered = db.blades.map((b, i) => ({ ...b, i })).filter(b => (!sf || b.sev === sf) && match(`${b.code} ${b.park} ${b.turb} ${b.model} ${b.sev}`));
+      $('bBody').innerHTML = bladesFiltered.length ? bladesFiltered.map(b => `<tr><td>${qrSvg(b.code)}</td><td><strong>${hi(b.code)}</strong></td><td>${hi(b.park)} • ${hi(b.turb)}</td><td>${hi(b.model)}</td><td><span class="tag ${b.sev==='Crítica'?'t-err':b.sev==='OK'?'t-ok':'t-warn'}">${hi(b.sev)}</span></td><td class="edit-only">${canEdit('parques') ? `<button class="btn-del" onclick="del('blades',${b.i})">Excluir</button>` : ''}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="6">Nenhuma pá encontrada.</td></tr>';
+
+      // O.S. — 3 colunas + botão modal
+      const editOs = canEdit('os');
+      if ($('btnOpenOsModal')) $('btnOpenOsModal').style.display = editOs ? '' : 'none';
+      const osMatched = db.os.map((o, i) => ({ ...o, i, col: osColOf(o) })).filter(o => match(`${o.cod} ${o.cli} ${o.team} ${o.stage} ${o.mat} ${o.apr}`));
+      const buckets = {
+        aceite: osMatched.filter(o => o.col === 'aceite'),
+        pendente: osMatched.filter(o => o.col === 'pendente'),
+        concluido: osMatched.filter(o => o.col === 'concluido')
+      };
+      $('osKpiAceite').textContent = buckets.aceite.length; $('cnt-aceite').textContent = buckets.aceite.length;
+      $('osKpiPend').textContent = buckets.pendente.length; $('cnt-pendente').textContent = buckets.pendente.length;
+      $('osKpiDone').textContent = buckets.concluido.length; $('cnt-concluido').textContent = buckets.concluido.length;
+
+      $('osCardAceite').classList.toggle('active', osColFilter === 'aceite');
+      $('osCardPend').classList.toggle('active', osColFilter === 'pendente');
+      $('osCardDone').classList.toggle('active', osColFilter === 'concluido');
+
+      $('col-aceite').classList.toggle('hidden-col', !!osColFilter && osColFilter !== 'aceite');
+      $('col-pendente').classList.toggle('hidden-col', !!osColFilter && osColFilter !== 'pendente');
+      $('col-concluido').classList.toggle('hidden-col', !!osColFilter && osColFilter !== 'concluido');
+      $('osBoard').classList.toggle('single-col', !!osColFilter);
+
+      const renderOsCard = o => {
+        const pct = Math.max(0, Math.min(100, +o.pct || 0));
+        const tone = o.col === 'concluido' ? 'ok' : o.col === 'aceite' ? 'warn' : '';
+        let actions = '';
+        if (editOs) {
+          if (o.col === 'aceite') actions = `<button class="btn-ok" onclick="acceptOs(${o.i})">Aceitar O.S.</button>`;
+          else if (o.col === 'pendente') actions = `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="bumpOs(${o.i})">+10%</button><button class="btn-ok" onclick="finishOs(${o.i})">Concluir</button>`;
+          else actions = `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="reopenOs(${o.i})">Reabrir</button>`;
+          actions += `<button class="btn-del" onclick="del('os',${o.i})">Excluir</button>`;
+        }
+        return `<div class="os-card">
+          <div class="os-card-top"><strong>${hi(o.cod)}</strong><span class="tag ${o.col==='concluido'?'t-ok':o.col==='aceite'?'t-warn':'t-info'}">${pct}%</span></div>
+          <div style="font-size:0.86rem;">${hi(o.cli)}</div>
+          <div class="os-meta">Equipe: ${hi(o.team)} • ${esc(o.hrs)}h • Etapa: ${hi(o.stage)}</div>
+          <div class="os-meta">Mat.: ${hi(o.mat)}</div>
+          <div class="prog ${tone}"><i style="width:${pct}%"></i></div>
+          ${actions ? `<div class="flex" style="margin-top:10px;">${actions}</div>` : ''}
+        </div>`;
+      };
+      $('osColAceite').innerHTML = buckets.aceite.length ? buckets.aceite.map(renderOsCard).join('') : '<p class="muted">Nenhuma O.S. aguardando aceite.</p>';
+      $('osColPendente').innerHTML = buckets.pendente.length ? buckets.pendente.map(renderOsCard).join('') : '<p class="muted">Nenhuma O.S. pendente.</p>';
+      $('osColConcluido').innerHTML = buckets.concluido.length ? buckets.concluido.map(renderOsCard).join('') : '<p class="muted">Nenhuma O.S. concluída.</p>';
+
+      // Inspeções IA
+      $('iKpiPend').textContent = db.inspecoes.filter(x => x.val === 'Pendente validação').length;
+      $('iKpiOk').textContent = db.inspecoes.filter(x => x.val.includes('Validado')).length;
+      $('iKpiCrit').textContent = db.inspecoes.filter(x => x.sev === 'Crítica').length;
+      const avgConf = db.inspecoes.length ? Math.round(db.inspecoes.reduce((a, b) => a + (+b.conf || 90), 0) / db.inspecoes.length) : 0;
+      $('iKpiConf').textContent = `${avgConf}%`;
+      const ivf = $('inspValFilter')?.value || '';
+      $('iCardPend').classList.toggle('active', inspCardFilter === 'pend' || ivf === 'Pendente validação');
+      $('iCardOk').classList.toggle('active', inspCardFilter === 'ok' || ivf === 'Validado por engenheiro');
+      $('iCardCrit').classList.toggle('active', inspCardFilter === 'crit');
+      $('iHintPend').textContent = $('iCardPend').classList.contains('active') ? 'Filtro ativo (clique p/ limpar)' : 'Clique para filtrar';
+      $('iHintOk').textContent = $('iCardOk').classList.contains('active') ? 'Filtro ativo (clique p/ limpar)' : 'Clique para filtrar';
+      $('iHintCrit').textContent = $('iCardCrit').classList.contains('active') ? 'Filtro ativo (clique p/ limpar)' : 'Clique para filtrar';
+
+      const inspFiltered = db.inspecoes.map((x, i) => ({ ...x, i })).filter(x => {
+        if (ivf && x.val !== ivf) return false;
+        if (inspCardFilter === 'pend' && x.val !== 'Pendente validação') return false;
+        if (inspCardFilter === 'ok' && !x.val.includes('Validado')) return false;
+        if (inspCardFilter === 'crit' && x.sev !== 'Crítica') return false;
+        return match(`${x.blade} ${x.os || ''} ${x.zone || ''} ${x.sev || ''} ${x.find} ${x.cmp} ${x.val}`);
+      });
+      $('iBody').innerHTML = inspFiltered.length ? inspFiltered.map(x => {
+        const conf = +x.conf || 90, stCls = x.val.includes('Validado') ? 't-ok' : x.val.includes('Rejeitado') ? 't-err' : 't-warn', sevCls = x.sev === 'Crítica' ? 't-err' : x.sev === 'Moderada' ? 't-warn' : 't-info';
+        return `<tr><td>${x.photo ? `<img class="thumb" src="${x.photo}" />` : '<span class="muted">Sem foto</span>'}</td><td><strong>${hi(x.blade)}</strong><div class="muted">${hi(x.os || 'O.S. pendente')}</div></td><td><span class="tag ${sevCls}">${hi(x.sev || 'Moderada')}</span> <strong>${hi(x.zone || 'Geral')}</strong><div class="muted">${hi(x.find)}</div></td><td><span class="conf-bar"><i style="--w:${conf}%"></i>${conf}%</span></td><td>${hi(x.cmp)}</td><td><span class="tag ${stCls}">${hi(x.val)}</span></td><td><div class="flex"><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="openInspModal(${x.i})">Laudo</button>${canEdit('inspecoes') ? `<button class="btn-del" onclick="del('inspecoes',${x.i})">Excluir</button>` : ''}</div></td></tr>`;
+      }).join('') : '<tr class="empty-row"><td colspan="7">Nenhuma inspeção encontrada.</td></tr>';
+
+      // Qualidade (RNC)
+      $('rKpiOpen').textContent = db.rnc.filter(r => r.st === 'Aberta').length; $('rKpiAud').textContent = db.rnc.filter(r => r.st === 'Em auditoria').length;
+      $('rKpiDone').textContent = db.rnc.filter(r => r.st === 'Encerrada').length; $('rKpiCrit').textContent = db.rnc.filter(r => r.sev === 'Crítica' && r.st !== 'Encerrada').length;
+      const rf = $('rncFilter')?.value || '', rsf = $('rncSevFilter')?.value || '';
+      $('rCardOpen').classList.toggle('active', rf === 'Aberta' && !rncCritOnly); $('rCardAud').classList.toggle('active', rf === 'Em auditoria' && !rncCritOnly);
+      $('rCardDone').classList.toggle('active', rf === 'Encerrada' && !rncCritOnly); $('rCardCrit').classList.toggle('active', rncCritOnly || rsf === 'Crítica');
+      const rncFiltered = db.rnc.map((r, i) => ({ ...r, i })).filter(r => {
+        if (rncCritOnly && !(r.sev === 'Crítica' && r.st !== 'Encerrada')) return false;
+        if (rf && r.st !== rf) return false; if (rsf && (r.sev || 'Maior') !== rsf) return false;
+        return match(`${r.cod} ${r.os || ''} ${r.sev || ''} ${r.chk} ${r.capa || ''} ${r.sign} ${r.st}`);
+      });
+      $('rBody').innerHTML = rncFiltered.length ? rncFiltered.map(r => {
+        const sev = r.sev || 'Maior', sevCls = sev === 'Crítica' ? 't-err' : sev === 'Maior' ? 't-warn' : 't-info';
+        return `<tr><td><strong>${hi(r.cod)}</strong><div class="muted">${hi(r.os || '-')}</div></td><td><strong>${hi(r.chk)}</strong><div class="muted">CAPA: ${hi(r.capa || 'Não informado')}</div></td><td><span class="tag ${sevCls}">${hi(sev)}</span></td><td>${hi(r.due || '-')}</td><td>${hi(r.sign)}</td><td><span class="tag ${r.st==='Encerrada'?'t-ok':'t-warn'}">${hi(r.st)}</span></td><td><div class="flex"><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="openRncModal(${r.i})">CAPA</button>${canEdit('qualidade') ? `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="cycleRnc(${r.i})">Avançar</button><button class="btn-del" onclick="del('rnc',${r.i})">Excluir</button>` : ''}</div></td></tr>`;
+      }).join('') : '<tr class="empty-row"><td colspan="7">Nenhuma RNC encontrada.</td></tr>';
+
+      // Equipes
+      $('tKpiField').textContent = db.equipes.filter(e => e.avail === 'Em campo').length; $('tKpiExp').textContent = certStats.filter(s => s === 'Vencida').length;
+      $('tKpiSoon').textContent = certStats.filter(s => s === 'Vencendo').length; $('tKpiHrs').textContent = `${db.equipes.reduce((a, b) => a + +b.hrs, 0)}h`;
+      const tcf = $('teamCertFilter')?.value || '';
+      $('tCardField').classList.toggle('active', teamAvailFilter === 'Em campo'); $('tCardExp').classList.toggle('active', tcf === 'Vencida'); $('tCardSoon').classList.toggle('active', tcf === 'Vencendo');
+      const teamFiltered = db.equipes.map((e, i) => ({ ...e, i, st: certStatus(e.exp) })).filter(e => (!teamAvailFilter || e.avail === teamAvailFilter) && (!tcf || e.st.label === tcf) && match(`${e.name} ${e.role || ''} ${e.cert} ${e.proj} ${e.exp} ${e.avail || ''} ${e.st.label}`));
+      $('tBody').innerHTML = teamFiltered.length ? teamFiltered.map(e => {
+        const avCls = e.avail === 'Em campo' ? 't-ok' : e.avail === 'Afastado' ? 't-err' : 't-info';
+        return `<tr><td><strong>${hi(e.name)}</strong><div class="muted">${hi(e.role || 'Técnico de Campo')}</div></td><td>${hi(e.cert)}</td><td>${hi(e.exp)}</td><td><span class="tag ${e.st.cls}">${hi(e.st.label)}</span></td><td><span class="tag ${avCls}">${hi(e.avail || 'Em campo')}</span></td><td>${esc(e.hrs)}h • <strong>${hi(e.proj)}</strong></td><td class="edit-only">${canEdit('equipes') ? `<button class="btn-del" onclick="del('equipes',${e.i})">Excluir</button>` : ''}</td></tr>`;
+      }).join('') : '<tr class="empty-row"><td colspan="7">Nenhum técnico encontrado.</td></tr>';
+
+      // Metas
+      const metaRows = db.metas.map((m, i) => ({ ...m, i, pct: Math.min(100, Math.round((m.cur / Math.max(1, m.tgt)) * 100)) }));
+      $('mKpiTotal').textContent = db.metas.length; $('mKpiOk').textContent = metaRows.filter(m => m.pct >= 75).length; $('mKpiWarn').textContent = metaRows.filter(m => m.pct < 75).length;
+      $('mKpiAvg').textContent = `${metaRows.length ? Math.round(metaRows.reduce((a,b)=>a+b.pct,0)/metaRows.length) : 0}%`;
+      $('mCardOk').classList.toggle('active', metaBandFilter === 'ok'); $('mCardWarn').classList.toggle('active', metaBandFilter === 'warn');
+      const metaFiltered = metaRows.filter(m => (!metaBandFilter || (metaBandFilter === 'ok' ? m.pct >= 75 : m.pct < 75)) && match(`${m.title} ${m.owner || ''} ${m.unit || ''} ${m.due || ''} ${m.cur} ${m.tgt}`));
+      $('mList').innerHTML = metaFiltered.length ? metaFiltered.map(m => {
+        const tone = m.pct >= 80 ? 'ok' : m.pct >= 50 ? 'warn' : 'err';
+        return `<div class="meta-box"><div class="between"><strong>${hi(m.title)}</strong><span class="tag ${tone==='ok'?'t-ok':tone==='warn'?'t-warn':'t-err'}">${m.pct}%</span></div><div class="muted" style="margin-top:4px;">Resp.: ${hi(m.owner || 'Operação')} • Prazo: ${hi(m.due || '-')} • ${m.cur}/${m.tgt} ${hi(m.unit || '')}</div><div class="prog ${tone}"><i style="width:${m.pct}%"></i></div>${canEdit('metas') ? `<div class="flex" style="margin-top:10px;"><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="bumpMeta(${m.i},1)">+1</button><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="bumpMeta(${m.i},${m.tgt})">Concluir</button><button class="btn-del" onclick="del('metas',${m.i})">Remover</button></div>` : ''}</div>`;
+      }).join('') : '<p class="muted">Nenhuma meta encontrada.</p>';
+
+      const ft = $('finTypeFilter')?.value || '';
+      const finFiltered = db.financeiro.map((f, i) => ({ ...f, i })).filter(f => (!ft || f.type === ft) && match(`${f.type} ${f.proj} ${f.desc} ${brl(f.val)}`));
+      const finFootSaldo = finFiltered.reduce((acc, f) => acc + (f.type === 'Receita' ? +f.val : -(+f.val)), 0);
+      $('finFootTotal').textContent = brl(finFootSaldo); $('finFootTotal').style.color = finFootSaldo >= 0 ? 'var(--ok)' : 'var(--err)';
+      $('fBody').innerHTML = finFiltered.length ? finFiltered.map(f => `<tr><td><span class="tag ${f.type==='Receita'?'t-ok':'t-err'}">${hi(f.type)}</span></td><td>${hi(f.proj)}</td><td>${hi(f.desc)}</td><td>${brl(f.val)}</td><td class="edit-only">${canEdit('financeiro') ? `<button class="btn-del" onclick="del('financeiro',${f.i})">Excluir</button>` : ''}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">Nenhum lançamento encontrado.</td></tr>';
+
+      const atvFiltered = db.ativos.map((a, i) => ({ ...a, i })).filter(a => match(`${a.tag} ${a.name} ${a.owner} ${brl(a.val)}`));
+      $('aBody').innerHTML = atvFiltered.length ? atvFiltered.map(a => `<tr><td><strong>${hi(a.tag)}</strong></td><td>${hi(a.name)}</td><td>${hi(a.owner)}</td><td>${brl(a.val)}</td><td class="edit-only">${canEdit('ativos') ? `<button class="btn-del" onclick="del('ativos',${a.i})">Excluir</button>` : ''}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">Nenhum ativo encontrado.</td></tr>';
+
+      const auditFiltered = (db.audit || []).filter(x => match(`${x.ts} ${x.usr} ${x.mod} ${x.msg}`));
+      $('auditBody').innerHTML = auditFiltered.length ? auditFiltered.map(x => `<tr><td>${hi(x.ts)}</td><td>${hi(x.usr)}</td><td>${hi(x.mod)}</td><td>${hi(x.msg)}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="4">Nenhum registro de auditoria encontrado.</td></tr>';
+
+      const counts = { dashboard: osMatched.length + bladesFiltered.length + rncFiltered.length, parques: bladesFiltered.length, os: osMatched.length, inspecoes: inspFiltered.length, qualidade: rncFiltered.length, equipes: teamFiltered.length, metas: metaFiltered.length, financeiro: finFiltered.length, ativos: atvFiltered.length, auditoria: auditFiltered.length };
+      if (curView !== 'usuarios' && curView !== 'config') $('searchCountTag').textContent = `${counts[curView] ?? 0} resultado(s)`;
+
+      const prevSel = $('permUserSel').value;
+      $('permUserSel').innerHTML = db.users.map(u => `<option value="${esc(u.user)}">${esc(u.name)} (${esc(u.role)})</option>`).join('');
+      if (prevSel && db.users.some(u => u.user === prevSel)) $('permUserSel').value = prevSel;
+      renderPermMatrix();
+      renderCharts();
+    }
+
+    window.del = (col, i) => { logAudit(col, `Removeu item #${i + 1}`); db[col].splice(i, 1); save(); render(); toast('Item removido.'); };
+    window.fillLogin = (u, p) => { $('uInp').value = u; $('pInp').value = p; };
+    window.csv = col => { const rows = db[col] || []; if (!rows.length) return; const h = Object.keys(rows[0]); const txt = [h, ...rows.map(r => h.map(k => `"${String(r[k] ?? '').replace(/"/g,'""')}"`))].map(r => r.join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8;' })); a.download = `deltawind-${col}.csv`; a.click(); };
+    $('togglePass').onclick = () => { const p = $('pInp').type === 'password'; $('pInp').type = p ? 'text' : 'password'; $('togglePass').textContent = p ? 'Ocultar' : 'Mostrar'; };
+    $('loginForm').onsubmit = e => { e.preventDefault(); const u = db.users.find(x => x.user === $('uInp').value.trim() && x.pass === $('pInp').value); if (!u) { $('loginErr').style.display = 'block'; return; } $('loginErr').style.display = 'none'; curUser = u; $('profName').textContent = u.name; $('profRole').textContent = u.role; $('profAvatar').textContent = u.name.slice(0, 2).toUpperCase(); $('loginView').style.display = 'none'; $('appShell').style.display = 'block'; go(ALL_MOD_IDS.find(id => canView(id)) || 'dashboard'); };
+    $('logoutBtn').onclick = () => { curUser = null; $('appShell').style.display = 'none'; $('loginView').style.display = 'grid'; };
+    $('sbToggle').onclick = () => $('sidebar').classList.toggle('collapsed');
+    $('btnGoUsers').onclick = () => go('usuarios'); $('btnGoCfg').onclick = () => go('config');
+    $('alertsBtn').onclick = () => $('alertsModal').classList.add('open'); $('closeAlerts').onclick = () => $('alertsModal').classList.remove('open');
+    [$('osModal'), $('alertsModal'), $('inspModal'), $('rncModal')].forEach(m => { m.onclick = e => { if (e.target === m) m.classList.remove('open'); }; });
+    $('syncBtn').onclick = () => { db.offlineQueue = 0; logAudit('Sync', 'Fila sincronizada'); save(); render(); toast('Sincronizado.'); };
+    $('moduleSearch').oninput = e => syncSearchInputs(e.target.value);
+    $('clearFiltersBtn').onclick = () => {
+      osColFilter = ''; inspCardFilter = ''; rncCritOnly = false; teamAvailFilter = ''; metaBandFilter = '';
+      if ($('sevFilter')) $('sevFilter').value = ''; if ($('inspValFilter')) $('inspValFilter').value = '';
+      if ($('rncFilter')) $('rncFilter').value = ''; if ($('rncSevFilter')) $('rncSevFilter').value = '';
+      if ($('teamCertFilter')) $('teamCertFilter').value = ''; if ($('finTypeFilter')) $('finTypeFilter').value = '';
+      syncSearchInputs(''); toast('Filtros limpos.');
+    };
+    $('permUserSel').onchange = renderPermMatrix;
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { ['osModal', 'alertsModal', 'inspModal', 'rncModal'].forEach(closeModal); if (getQuery()) syncSearchInputs(''); }
+    });
+    $('bladeForm').onsubmit = e => { e.preventDefault(); db.blades.unshift({ code: $('bCode').value.trim(), park: $('bPark').value.trim(), turb: $('bTurb').value.trim(), model: $('bModel').value.trim(), sev: $('bSev').value }); logAudit('Blade ID', $('bCode').value.trim()); save(); e.target.reset(); render(); toast('Blade ID salvo.'); };
+    $('osForm').onsubmit = e => { e.preventDefault(); db.os.unshift({ cod: $('oCod').value.trim(), cli: $('oCli').value.trim(), team: $('oTeam').value.trim(), hrs: +$('oHrs').value, mat: $('oMat').value.trim(), stage: $('oStage').value.trim(), pct: +$('oPct').value, apr: $('oApr').value }); logAudit('Ordens', $('oCod').value.trim()); save(); e.target.reset(); closeModal('osModal'); render(); toast('O.S. criada.'); };
+    $('inspForm').onsubmit = e => { e.preventDefault(); const push = photo => { db.inspecoes.unshift({ photo, blade: $('iBlade').value.trim(), os: $('iOs').value.trim(), zone: $('iZone').value, sev: $('iSev').value, conf: Math.max(1, Math.min(100, +$('iConf').value || 90)), find: $('iFind').value.trim(), cmp: $('iCmp').value.trim(), val: 'Pendente validação', notes: '' }); logAudit('Inspeções IA', `${$('iBlade').value.trim()} (${$('iSev').value})`); save(); e.target.reset(); $('iConf').value = '91'; render(); toast('Inspeção registrada.'); }; const f = $('iPhoto').files?.[0]; if (!f) return push(''); const r = new FileReader(); r.onload = () => push(r.result); r.readAsDataURL(f); };
+    $('rncForm').onsubmit = e => { e.preventDefault(); db.rnc.unshift({ cod: $('rCod').value.trim(), os: $('rOs').value.trim(), sev: $('rSev').value, due: $('rDue').value, chk: $('rChk').value.trim(), capa: $('rCapa').value.trim(), sign: $('rSign').value.trim(), st: 'Aberta', closure: '' }); logAudit('Qualidade', `${$('rCod').value.trim()} (${$('rSev').value})`); save(); e.target.reset(); render(); toast('RNC registrada.'); };
+    $('teamForm').onsubmit = e => { e.preventDefault(); db.equipes.unshift({ name: $('tName').value.trim(), role: $('tRole').value.trim(), cert: $('tCert').value.trim(), exp: $('tExp').value, avail: $('tAvail').value, hrs: +$('tHrs').value, proj: $('tProj').value.trim() }); logAudit('Equipes', $('tName').value.trim()); save(); e.target.reset(); render(); toast('Técnico adicionado.'); };
+    $('metaForm').onsubmit = e => { e.preventDefault(); db.metas.push({ title: $('mTitle').value.trim(), owner: $('mOwner').value.trim(), unit: $('mUnit').value.trim() || '%', due: $('mDue').value, cur: +$('mCur').value, tgt: +$('mTgt').value }); logAudit('Metas', $('mTitle').value.trim()); save(); e.target.reset(); render(); toast('Meta salva.'); };
+    $('finForm').onsubmit = e => { e.preventDefault(); db.financeiro.unshift({ type: $('fType').value, proj: $('fProj').value.trim(), desc: $('fDesc').value.trim(), val: +$('fVal').value }); logAudit('Financeiro', `${$('fType').value} ${brl($('fVal').value)}`); save(); e.target.reset(); render(); toast('Lançamento salvo.'); };
+    $('atvForm').onsubmit = e => { e.preventDefault(); db.ativos.unshift({ tag: $('aTag').value.trim(), name: $('aName').value.trim(), owner: $('aOwner').value.trim(), val: +$('aVal').value }); logAudit('Ativos', $('aTag').value.trim()); save(); e.target.reset(); render(); toast('Ativo salvo.'); };
+    $('userForm').onsubmit = e => { e.preventDefault(); const role = $('nuRole').value; db.users.push({ user: $('nuUser').value.trim(), name: $('nuName').value.trim(), pass: $('nuPass').value, role, perms: permsByRole(role) }); logAudit('RBAC', `Criou usuário ${$('nuUser').value.trim()} (${role})`); save(); e.target.reset(); render(); toast('Usuário criado.'); };
+    $('cFile').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { db.config.logoDataUrl = r.result; save(); applyLogo(); toast('Logo atualizada.'); }; r.readAsDataURL(f); };
+    $('cfgForm').onsubmit = e => { e.preventDefault(); db.config.logo = $('cLogo').value.trim(); if (db.config.logo) db.config.logoDataUrl = ''; save(); render(); toast('Logo salva.'); };
+    $('useSvgBtn').onclick = () => { db.config.logo = ''; db.config.logoDataUrl = ''; $('cLogo').value = ''; save(); applyLogo(); toast('SVG padrão ativado.'); };
+    $('resetDemoBtn').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+    $('expJson').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = 'deltawind-rbac.json'; a.click(); };
+    hydrateBrands();
+  </script>
+</body>
+</html>
