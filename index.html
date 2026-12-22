@@ -7,12 +7,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --sidebar: #12151c;
-      --sidebar-hover: #1b202b;
-      --surface: #0e1526;
-      --surface-2: #141f36;
-      --surface-3: #1c2c4d;
+      --bg: #060a12;
+      --sidebar: #10141c;
+      --sidebar-hover: #191f2b;
+      --surface: #0d1424;
+      --surface-2: #131d33;
+      --surface-3: #1a2947;
       --text: #f8fafc;
       --muted: #94a3b8;
       --line: rgba(148, 163, 184, 0.14);
@@ -44,25 +44,35 @@
       padding: 0 3px;
     }
 
-    /* ===== LOGIN COM FUNDO ANIMADO ===== */
+    /* ===== LOGIN EXECUTIVO REDESENHADO ===== */
     .login {
       position: relative; overflow: hidden; min-height: 100vh;
-      display: grid; grid-template-columns: 1.22fr 0.78fr;
+      display: grid; grid-template-columns: 1.24fr 0.76fr;
       background:
-        radial-gradient(ellipse 75% 60% at 15% 20%, rgba(59, 130, 246, 0.22), transparent 60%),
-        radial-gradient(ellipse 60% 55% at 82% 82%, rgba(6, 182, 212, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 12% 18%, rgba(59, 130, 246, 0.18), transparent 62%),
+        radial-gradient(ellipse 55% 50% at 88% 85%, rgba(6, 182, 212, 0.13), transparent 62%),
         var(--bg);
     }
-    #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    .aurora-orb { position: absolute; border-radius: 999px; filter: blur(90px); opacity: 0.34; pointer-events: none; z-index: 0; animation: drift 16s ease-in-out infinite alternate; }
-    .orb-1 { width: 420px; height: 420px; left: -90px; top: 8%; background: #2563eb; }
-    .orb-2 { width: 340px; height: 340px; left: 32%; bottom: -110px; background: #0891b2; animation-delay: -6s; }
-    .orb-3 { width: 280px; height: 280px; right: 6%; top: 14%; background: #7c3aed; opacity: 0.22; animation-delay: -11s; }
-    @keyframes drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(36px, -28px, 0) scale(1.08); } }
+    #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.75; }
+    .aurora-orb { position: absolute; border-radius: 999px; filter: blur(110px); opacity: 0.22; pointer-events: none; z-index: 0; animation: drift 18s ease-in-out infinite alternate; }
+    .orb-1 { width: 420px; height: 420px; left: -110px; top: 6%; background: #1d4ed8; }
+    .orb-2 { width: 340px; height: 340px; left: 36%; bottom: -130px; background: #0e7490; animation-delay: -7s; }
+    .orb-3 { width: 260px; height: 260px; right: 8%; top: 12%; background: #6d28d9; opacity: 0.14; animation-delay: -12s; }
+    @keyframes drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(28px, -22px, 0) scale(1.06); } }
 
-    .login-hero { position: relative; z-index: 1; padding: 52px 56px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(148, 163, 184, 0.12); backdrop-filter: blur(2px); }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #bae6fd; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(125, 211, 252, 0.28); padding: 6px 13px; border-radius: 999px; }
-    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: pulse 2.2s infinite; }
+    .login-hero {
+      position: relative; z-index: 1; padding: 48px 56px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.71rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #bae6fd; background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(125, 211, 252, 0.24);
+      padding: 6px 12px; border-radius: 999px;
+    }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation: pulse 2.4s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .brand-lockup { display: inline-flex; align-items: center; gap: 10px; min-width: 0; height: 36px; }
@@ -73,35 +83,67 @@
     .brand-txt strong { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.05em; color: #f8fafc; white-space: nowrap; }
     .brand-txt span { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; color: #c4b5fd; text-transform: uppercase; white-space: nowrap; }
 
-    .login-hero h1 { font-size: clamp(2.15rem, 3.3vw, 3.15rem); line-height: 1.06; letter-spacing: -0.035em; margin: 24px 0 16px; max-width: 650px; background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .login-hero p { color: #94a3b8; max-width: 580px; font-size: 1.02rem; }
-    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-    .hero-badges span { font-size: 0.76rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); padding: 5px 11px; border-radius: 999px; }
-    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; max-width: 680px; }
-    .feat-grid div { background: rgba(14, 21, 38, 0.76); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 13px; padding: 15px; transition: transform 0.2s ease, border-color 0.2s ease; }
-    .feat-grid div:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); }
-    .feat-grid strong { display: block; font-size: 0.89rem; margin-bottom: 4px; color: #f8fafc; }
-    .feat-grid span { font-size: 0.78rem; color: var(--muted); }
+    .login-hero h1 {
+      font-size: clamp(2.1rem, 3.1vw, 3.05rem); line-height: 1.08; letter-spacing: -0.03em;
+      margin: 28px 0 14px; max-width: 660px; font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .login-hero p { color: #94a3b8; max-width: 590px; font-size: 0.98rem; }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      margin-top: 22px; max-width: 680px;
+    }
+    .hero-stat {
+      background: rgba(13, 20, 36, 0.72); border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .hero-stat strong { display: block; font-size: 1.18rem; color: #f8fafc; letter-spacing: -0.02em; }
+    .hero-stat span { font-size: 0.74rem; color: var(--muted); }
+
+    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; max-width: 680px; }
+    .feat-grid div {
+      background: rgba(13, 20, 36, 0.62); border: 1px solid rgba(148, 163, 184, 0.13);
+      border-radius: 12px; padding: 14px; transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .feat-grid div:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.35); }
+    .feat-grid strong { display: block; font-size: 0.87rem; margin-bottom: 3px; color: #f8fafc; }
+    .feat-grid span { font-size: 0.76rem; color: var(--muted); }
+
+    .hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid rgba(148, 163, 184, 0.1); padding-top: 16px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero-badges span { font-size: 0.72rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16); padding: 4px 10px; border-radius: 999px; }
 
     .login-side { position: relative; z-index: 1; display: grid; place-items: center; padding: 32px; }
-    .login-card { width: 100%; max-width: 420px; background: rgba(14, 21, 38, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(148, 163, 184, 0.20); border-radius: 20px; padding: 32px 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-    .field { margin-bottom: 14px; }
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: rgba(13, 20, 36, 0.88); backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 20px; padding: 30px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .login-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .login-env { font-size: 0.69rem; color: #67e8f9; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.25); padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+
+    .field { margin-bottom: 13px; }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-    input, select, textarea { width: 100%; padding: 9.5px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 31, 54, 0.88); color: var(--text); font-size: 0.86rem; outline: none; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 9.5px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(19, 29, 51, 0.9); color: var(--text); font-size: 0.86rem; outline: none; font-family: inherit; }
     textarea { min-height: 76px; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.14); }
     .pass-wrap { position: relative; }
     .pass-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.76rem; }
-    .btn { width: 100%; padding: 10.5px 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.89rem; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32); }
-    .btn:hover { filter: brightness(1.09); }
+    .btn { width: 100%; padding: 10.5px 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.89rem; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28); }
+    .btn:hover { filter: brightness(1.08); }
     .btn-sec { width: auto; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); padding: 7px 11px; border-radius: 9px; font-size: 0.8rem; cursor: pointer; font-weight: 500; }
     .btn-sec:hover { background: var(--surface-3); }
     .btn-ok { width: auto; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.38); color: #6ee7b7; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; cursor: pointer; font-weight: 600; }
     .btn-del { width: auto; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; padding: 5px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
     .err-msg { display: none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; padding: 9px 12px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 12px; }
-    .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; justify-content: center; }
-    .demo-pills button { background: rgba(20, 31, 54, 0.9); border: 1px solid var(--line); color: var(--muted); font-size: 0.74rem; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-    .demo-pills button:hover { color: var(--text); border-color: var(--brand-2); }
+    .demo-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .demo-lbl { font-size: 0.71rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; text-align: center; }
+    .demo-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .demo-pills button { background: rgba(19, 29, 51, 0.85); border: 1px solid var(--line); color: #cbd5e1; font-size: 0.75rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; text-align: center; }
+    .demo-pills button:hover { color: #fff; border-color: var(--brand-2); background: var(--surface-3); }
 
     /* ===== SHELL & SIDEBAR RETRÁTIL ===== */
     .app { display: none; min-height: 100vh; }
@@ -113,7 +155,7 @@
     .sidebar.collapsed .brand-slot { display: none; }
     .sb-mark { display: none; width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; font-weight: 800; font-size: 0.82rem; place-items: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(59,130,246,0.28); }
     .sidebar.collapsed .sb-mark { display: grid; }
-    .sb-toggle { width: 34px; height: 34px; border-radius: 9px; background: #1b202b; border: 1px solid rgba(255,255,255,0.08); color: #e2e8f0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .sb-toggle { width: 34px; height: 34px; border-radius: 9px; background: #191f2b; border: 1px solid rgba(255,255,255,0.08); color: #e2e8f0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
     .sb-toggle:hover { background: #262d3d; }
 
     .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.22) transparent; padding-right: 2px; }
@@ -144,11 +186,13 @@
 
     /* ===== CONTEÚDO ===== */
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid var(--line); background: rgba(7,11,20,0.78); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid var(--line); background: rgba(6,10,18,0.82); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
 
-    .search-bar-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(14, 21, 38, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .search-bar-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(13, 20, 36, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
     .search-bar-card .inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
     .search-bar-card input { max-width: 340px; padding: 7.5px 11px; font-size: 0.83rem; }
+    .filter-chip { display: none; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: rgba(6,182,212,0.14); color: #67e8f9; border: 1px solid rgba(6,182,212,0.35); cursor: pointer; }
+    .filter-chip.show { display: inline-flex; }
 
     .content { padding: 20px 24px; max-width: 1460px; width: 100%; margin: 0 auto; }
     .view { display: none; }
@@ -160,9 +204,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-bottom: 16px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 16px; overflow-x: auto; }
     .card.kpi-btn {
-      margin-bottom: 0;
-      cursor: pointer;
-      user-select: none;
+      margin-bottom: 0; cursor: pointer; user-select: none;
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .card.kpi-btn:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); background: var(--surface-2); }
@@ -171,12 +213,13 @@
     .card.kpi-btn .kpi-hint { display: inline-block; margin-top: 8px; font-size: 0.72rem; color: var(--muted); }
     .card.kpi-btn.active .kpi-hint { color: #67e8f9; font-weight: 600; }
 
-    /* ===== QUADRO 3 COLUNAS O.S. ===== */
+    /* ===== QUADRO 3 COLUNAS O.S. + DRAG & DROP ===== */
     .board-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .btn-new-os { width: auto; padding: 9px 15px; font-size: 0.84rem; border-radius: 10px; }
+    .btn-action-modal { width: auto; padding: 9px 15px; font-size: 0.84rem; border-radius: 10px; }
     .board-3 { display: grid; grid-template-columns: repeat(3, minmax(280px, 1fr)); gap: 14px; align-items: start; }
     .board-3.single-col { grid-template-columns: 1fr; }
-    .os-col { background: rgba(14, 21, 38, 0.84); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-height: 360px; }
+    .os-col { background: rgba(13, 20, 36, 0.84); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-height: 360px; transition: border-color 0.15s ease, background 0.15s ease; }
+    .os-col.drag-over { border-color: var(--brand-2); background: rgba(6, 182, 212, 0.08); }
     .os-col.hidden-col { display: none; }
     .os-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
     .os-col-head h3 { font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
@@ -185,7 +228,9 @@
     .dot-info { background: var(--brand-2); box-shadow: 0 0 8px rgba(6,182,212,0.5); }
     .dot-ok { background: var(--ok); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
     .os-cards { display: flex; flex-direction: column; gap: 10px; }
-    .os-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .os-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease; }
+    .os-card[draggable="true"] { cursor: grab; }
+    .os-card.dragging { opacity: 0.5; transform: scale(0.98); }
     .os-card:hover { border-color: rgba(148,163,184,0.34); transform: translateY(-1px); }
     .os-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .os-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
@@ -226,13 +271,13 @@
     .conf-bar i { display: inline-block; width: 46px; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; position: relative; }
     .conf-bar i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 80%); background: var(--brand-2); }
     .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
-    .meta-box { background: rgba(20, 31, 54, 0.65); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .meta-box { background: rgba(19, 29, 51, 0.65); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.74); display: none; place-items: center; padding: 20px; z-index: 70; }
     .modal-bg.open { display: grid; }
     .modal { width: 100%; max-width: 600px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; max-height: 90vh; overflow-y: auto; }
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--surface-2); border: 1px solid var(--ok); padding: 11px 15px; border-radius: 10px; display: none; z-index: 80; }
 
-    @media (max-width: 1100px) { .board-3, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .board-3, .grid-3, .hero-stats, .feat-grid { grid-template-columns: 1fr; } }
     @media (max-width: 960px) { .login { grid-template-columns: 1fr; } .login-hero { display: none; } .form-grid .span-2, .modal-form-grid .span-2 { grid-column: span 1; } .modal-form-grid { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .aurora-orb, .eyebrow::before { animation: none; } }
     @media print { .sidebar, .topbar, .search-bar-card, .board-toolbar, form, .btn, .btn-sec, .btn-ok, .btn-del { display: none !important; } body { background: #fff; color: #111; } .card, .os-col, .os-card { background: #fff; color: #111; border-color: #cbd5e1; } }
@@ -265,7 +310,7 @@
     </div>
   </template>
 
-  <!-- LOGIN -->
+  <!-- LOGIN EXECUTIVO -->
   <section class="login" id="loginView">
     <canvas id="bgCanvas"></canvas>
     <div class="aurora-orb orb-1"></div>
@@ -274,32 +319,44 @@
 
     <div class="login-hero">
       <div>
-        <div class="flex" style="justify-content:space-between;">
+        <div class="hero-top">
           <div class="brand-slot"></div>
           <span class="eyebrow">WindTrack Cloud Suite</span>
         </div>
         <h1>Operação eólica, gráficos e controle de permissões em um só lugar.</h1>
-        <p>Demonstração executiva da Deltha Wind com barra lateral retrátil, analytics com Chart.js, controle granular de acesso (ver/editar por módulo), rastreabilidade Blade ID e dados fictícios completos.</p>
+        <p>Plataforma executiva da Deltha Wind para gestão de O.S. em 3 colunas, inspeções assistidas por IA, RNC/CAPA, rastreabilidade Blade ID e acesso granular RBAC.</p>
+
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>4 Parques</strong><span>Monitoramento em campo</span></div>
+          <div class="hero-stat"><strong>RBAC Granular</strong><span>Ver &amp; editar por módulo</span></div>
+          <div class="hero-stat"><strong>Offline-Ready</strong><span>Fila e sincronização</span></div>
+        </div>
+
+        <div class="feat-grid">
+          <div><strong>Analytics Executivo</strong><span>4 gráficos dinâmicos em tempo real</span></div>
+          <div><strong>Quadro de O.S.</strong><span>Aceite, execução e drag-and-drop</span></div>
+          <div><strong>Auditoria &amp; CSV</strong><span>Rastreio de ações e backup JSON</span></div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <div class="muted">Deltha Wind • Wind Turbine Services</div>
         <div class="hero-badges">
           <span>Telemetria &amp; O.S.</span>
           <span>Auditoria LGPD</span>
-          <span>Acesso Granular RBAC</span>
-          <span>Fila Offline</span>
-        </div>
-        <div class="feat-grid">
-          <div><strong>Analytics Executivo</strong><span>4 gráficos dinâmicos em tempo real</span></div>
-          <div><strong>RBAC Granular</strong><span>Ver &amp; editar por usuário e módulo</span></div>
-          <div><strong>Ações Rápidas</strong><span>Aprovação de O.S., filtros e CSV</span></div>
+          <span>Blade ID</span>
         </div>
       </div>
-      <div class="muted">Deltha Wind • Wind Turbine Services</div>
     </div>
 
     <div class="login-side">
       <form class="login-card" id="loginForm">
-        <div style="display:flex;justify-content:center;margin-bottom:18px;"><div class="brand-slot"></div></div>
-        <h2 style="margin-bottom:4px;">Entrar na Plataforma</h2>
-        <p class="muted" style="margin-bottom:16px;">Teste diferentes perfis de permissão.</p>
+        <div class="login-head">
+          <div class="brand-slot"></div>
+          <span class="login-env">v1.7 • Demo</span>
+        </div>
+        <h2 style="margin-bottom:4px;font-size:1.25rem;">Entrar na Plataforma</h2>
+        <p class="muted" style="margin-bottom:16px;">Acesse com sua conta ou teste um perfil abaixo.</p>
         <div class="err-msg" id="loginErr">Usuário ou senha inválidos.</div>
         <div class="field"><label for="uInp">Usuário</label><input id="uInp" required autocomplete="username" placeholder="admin" /></div>
         <div class="field">
@@ -310,11 +367,14 @@
           </div>
         </div>
         <button class="btn" type="submit">Entrar</button>
-        <div class="demo-pills">
-          <button type="button" onclick="fillLogin('admin','delta2026')">Admin</button>
-          <button type="button" onclick="fillLogin('carlos','1234')">Engenheiro</button>
-          <button type="button" onclick="fillLogin('rafael','1234')">Técnico</button>
-          <button type="button" onclick="fillLogin('marina','1234')">Visualizador</button>
+        <div class="demo-wrap">
+          <div class="demo-lbl">Preenchimento rápido de perfis</div>
+          <div class="demo-pills">
+            <button type="button" onclick="fillLogin('admin','delta2026')">Admin</button>
+            <button type="button" onclick="fillLogin('carlos','1234')">Engenheiro</button>
+            <button type="button" onclick="fillLogin('rafael','1234')">Técnico</button>
+            <button type="button" onclick="fillLogin('marina','1234')">Visualizador</button>
+          </div>
         </div>
       </form>
     </div>
@@ -373,6 +433,7 @@
           <div class="search-bar-card" id="moduleSearchBar">
             <div class="inputs">
               <input id="moduleSearch" placeholder="Pesquisar neste módulo (ex.: OS-804, Crítica, Resina...)" />
+              <button type="button" class="filter-chip" id="activeFilterChip" onclick="$('clearFiltersBtn').click()">Filtro ativo ×</button>
               <button type="button" class="btn-sec" id="clearFiltersBtn">Limpar filtros</button>
             </div>
             <span class="tag t-info" id="searchCountTag">0 resultados</span>
@@ -402,15 +463,17 @@
           </section>
 
           <section class="view" id="v-parques">
-            <div class="card edit-only"><h3>Cadastrar Pá (Blade ID)</h3><form class="form-grid" id="bladeForm"><input id="bCode" placeholder="QR / Série" required /><input id="bPark" placeholder="Parque Eólico" required /><input id="bTurb" placeholder="Turbina" required /><input id="bModel" placeholder="Modelo" required /><select id="bSev"><option>OK</option><option>Leve</option><option>Moderada</option><option>Crítica</option></select><button class="btn" type="submit">Salvar</button></form></div>
+            <div class="board-toolbar">
+              <span class="muted">Rastreabilidade de pás por QR / série e severidade.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('bladeModal','bCode')">+ Cadastrar Pá</button>
+            </div>
             <div class="card"><div class="between"><h3>Rastreabilidade de Pás</h3><select id="sevFilter" style="width:auto;min-width:170px;" onchange="render()"><option value="">Todas gravidades</option><option>OK</option><option>Leve</option><option>Moderada</option><option>Crítica</option></select></div><table><thead><tr><th>QR</th><th>Blade ID</th><th>Parque / Turbina</th><th>Modelo</th><th>Gravidade</th><th class="edit-only">Ação</th></tr></thead><tbody id="bBody"></tbody></table></div>
           </section>
 
-          <!-- ===== ORDENS (O.S.) — 3 COLUNAS + BOTÃO MODAL ===== -->
           <section class="view" id="v-os">
             <div class="board-toolbar">
-              <span class="muted">Clique em um card para focar a coluna ou abra uma nova ordem.</span>
-              <button type="button" class="btn btn-new-os edit-only" id="btnOpenOsModal" onclick="openOsModal()">+ Nova Ordem de Serviço</button>
+              <span class="muted">Arraste os cards entre colunas, clique em um KPI para focar ou abra uma nova O.S.</span>
+              <button type="button" class="btn btn-action-modal edit-only" id="btnOpenOsModal" onclick="openOsModal()">+ Nova Ordem de Serviço</button>
             </div>
 
             <div class="grid-3">
@@ -432,34 +495,26 @@
             </div>
 
             <div class="board-3" id="osBoard">
-              <div class="os-col" id="col-aceite">
-                <div class="os-col-head">
-                  <h3><span class="dot dot-warn"></span>Aguardando aceite</h3>
-                  <span class="tag t-warn" id="cnt-aceite">0</span>
-                </div>
+              <div class="os-col" id="col-aceite" data-col="aceite">
+                <div class="os-col-head"><h3><span class="dot dot-warn"></span>Aguardando aceite</h3><span class="tag t-warn" id="cnt-aceite">0</span></div>
                 <div class="os-cards" id="osColAceite"></div>
               </div>
-
-              <div class="os-col" id="col-pendente">
-                <div class="os-col-head">
-                  <h3><span class="dot dot-info"></span>Pendente</h3>
-                  <span class="tag t-info" id="cnt-pendente">0</span>
-                </div>
+              <div class="os-col" id="col-pendente" data-col="pendente">
+                <div class="os-col-head"><h3><span class="dot dot-info"></span>Pendente</h3><span class="tag t-info" id="cnt-pendente">0</span></div>
                 <div class="os-cards" id="osColPendente"></div>
               </div>
-
-              <div class="os-col" id="col-concluido">
-                <div class="os-col-head">
-                  <h3><span class="dot dot-ok"></span>Concluído</h3>
-                  <span class="tag t-ok" id="cnt-concluido">0</span>
-                </div>
+              <div class="os-col" id="col-concluido" data-col="concluido">
+                <div class="os-col-head"><h3><span class="dot dot-ok"></span>Concluído</h3><span class="tag t-ok" id="cnt-concluido">0</span></div>
                 <div class="os-cards" id="osColConcluido"></div>
               </div>
             </div>
           </section>
 
-          <!-- ===== QUALIDADE & CAMPO ===== -->
           <section class="view" id="v-inspecoes">
+            <div class="board-toolbar">
+              <span class="muted">WindVision — registros de inspeção e validação técnica.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('inspModalCreate','iBlade')">+ Nova Inspeção IA</button>
+            </div>
             <div class="grid-4">
               <div class="card kpi-btn" id="iCardPend" role="button" tabindex="0" onclick="toggleInspCard('pend')">
                 <div class="muted">Pendentes de Laudo</div>
@@ -482,20 +537,6 @@
                 <span class="kpi-hint" id="iHintConf">Mostrar todas</span>
               </div>
             </div>
-            <div class="card edit-only">
-              <h3>WindVision — Nova Inspeção &amp; Telemetria de Pá</h3>
-              <form class="form-grid" id="inspForm">
-                <input id="iBlade" placeholder="Blade ID (ex.: DW-NE-T14-A)" required />
-                <input id="iOs" placeholder="O.S. vinculada (ex.: OS-804)" required />
-                <select id="iZone"><option>Raiz (0–10m)</option><option>Meio (10–40m)</option><option>Ponta (40–70m)</option><option>Bordo de Ataque</option><option>Bordo de Fuga</option></select>
-                <select id="iSev"><option>Leve</option><option>Moderada</option><option>Crítica</option></select>
-                <input id="iConf" type="number" min="1" max="100" placeholder="Confiança IA (%)" value="91" required />
-                <input id="iFind" placeholder="Achado técnico" required />
-                <input id="iCmp" placeholder="Comparativo histórico" required />
-                <input id="iPhoto" type="file" accept="image/*" />
-                <button class="btn" type="submit">Registrar Inspeção</button>
-              </form>
-            </div>
             <div class="card">
               <div class="between">
                 <h3>Fila de Inspeções &amp; Validação</h3>
@@ -517,6 +558,10 @@
           </section>
 
           <section class="view" id="v-qualidade">
+            <div class="board-toolbar">
+              <span class="muted">Controle de não conformidades e planos de ação CAPA.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('rncCreateModal','rCod')">+ Abrir RNC / CAPA</button>
+            </div>
             <div class="grid-4">
               <div class="card kpi-btn" id="rCardOpen" role="button" tabindex="0" onclick="toggleRncCard('Aberta')">
                 <div class="muted">RNCs Abertas</div>
@@ -539,19 +584,6 @@
                 <span class="kpi-hint">Clique para filtrar</span>
               </div>
             </div>
-            <div class="card edit-only">
-              <h3>Abrir RNC &amp; Plano de Ação (CAPA)</h3>
-              <form class="form-grid" id="rncForm">
-                <input id="rCod" placeholder="Código (ex.: RNC-45)" required />
-                <input id="rOs" placeholder="O.S. / Lote" required />
-                <select id="rSev"><option>Menor</option><option>Maior</option><option>Crítica</option></select>
-                <input id="rDue" type="date" required />
-                <input id="rSign" placeholder="Responsável" required />
-                <input id="rChk" placeholder="Desvio / Procedimento" required />
-                <input id="rCapa" class="span-2" placeholder="Ação corretiva / bloqueio imediato (CAPA)" required />
-                <button class="btn" type="submit">Salvar RNC</button>
-              </form>
-            </div>
             <div class="card">
               <div class="between">
                 <h3>Gestão de Não Conformidades</h3>
@@ -569,6 +601,10 @@
           </section>
 
           <section class="view" id="v-equipes">
+            <div class="board-toolbar">
+              <span class="muted">Credenciais IRATA, NR-35 e GWO das equipes em campo.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('teamModal','tName')">+ Cadastrar Técnico</button>
+            </div>
             <div class="grid-4">
               <div class="card kpi-btn" id="tCardField" role="button" tabindex="0" onclick="toggleTeamCard('Em campo')">
                 <div class="muted">Técnicos em Campo</div>
@@ -591,19 +627,6 @@
                 <span class="kpi-hint">Mostrar todos</span>
               </div>
             </div>
-            <div class="card edit-only">
-              <h3>Cadastrar Técnico &amp; Credenciais</h3>
-              <form class="form-grid" id="teamForm">
-                <input id="tName" placeholder="Nome completo" required />
-                <input id="tRole" placeholder="Função (ex.: Acesso por Corda N3)" required />
-                <input id="tCert" placeholder="IRATA / NR-35 / GWO" required />
-                <input id="tExp" type="date" required />
-                <select id="tAvail"><option>Em campo</option><option>Standby</option><option>Afastado</option></select>
-                <input id="tHrs" type="number" min="0" placeholder="Horas" required />
-                <input id="tProj" placeholder="Projeto / O.S." required />
-                <button class="btn" type="submit">Adicionar</button>
-              </form>
-            </div>
             <div class="card">
               <div class="between">
                 <h3>Conformidade de Equipes em Campo</h3>
@@ -622,6 +645,10 @@
           </section>
 
           <section class="view" id="v-metas">
+            <div class="board-toolbar">
+              <span class="muted">OKRs e indicadores trimestrais de campo.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('metaModal','mTitle')">+ Nova Meta</button>
+            </div>
             <div class="grid-4">
               <div class="card kpi-btn" id="mCardTotal" role="button" tabindex="0" onclick="toggleMetaCard('all')">
                 <div class="muted">Metas Ativas</div>
@@ -644,22 +671,14 @@
                 <span class="kpi-hint">Limpar filtro</span>
               </div>
             </div>
-            <div class="card edit-only">
-              <h3>Nova Meta Operacional</h3>
-              <form class="form-grid" id="metaForm">
-                <input id="mTitle" class="span-2" placeholder="Descrição da meta" required />
-                <input id="mOwner" placeholder="Responsável" required />
-                <input id="mUnit" placeholder="Unidade (O.S., %, h)" value="%" required />
-                <input id="mDue" type="date" required />
-                <input id="mCur" type="number" min="0" placeholder="Atual" required />
-                <input id="mTgt" type="number" min="1" placeholder="Alvo" required />
-                <button class="btn" type="submit">Salvar Meta</button>
-              </form>
-            </div>
             <div class="card"><h3>OKRs &amp; Metas de Campo</h3><div class="meta-grid" id="mList"></div></div>
           </section>
 
           <section class="view" id="v-financeiro">
+            <div class="board-toolbar">
+              <span class="muted">Receitas, despesas e margem por O.S. / projeto.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('finModal','fProj')">+ Novo Lançamento</button>
+            </div>
             <div class="grid-4">
               <div class="card"><div class="muted">Total de Receitas</div><div class="kpi" id="finRecTotal" style="color:var(--ok);">R$ 0</div></div>
               <div class="card"><div class="muted">Total de Despesas</div><div class="kpi" id="finDesTotal" style="color:var(--err);">R$ 0</div></div>
@@ -669,16 +688,6 @@
             <div class="grid-2">
               <div class="card"><div class="between"><h3>Receita vs. Despesa por Projeto</h3><span class="tag t-info" id="finProjCount">0 projetos</span></div><div class="chart-box"><canvas id="chFinModProj"></canvas></div></div>
               <div class="card"><h3>Composição do Fluxo</h3><div class="chart-box"><canvas id="chFinModMix"></canvas></div></div>
-            </div>
-            <div class="card edit-only">
-              <h3>Lançamento Financeiro</h3>
-              <form class="form-grid" id="finForm">
-                <select id="fType"><option>Receita</option><option>Despesa</option></select>
-                <input id="fProj" placeholder="Projeto" required />
-                <input id="fDesc" placeholder="Descrição" required />
-                <input id="fVal" type="number" step="0.01" min="0" placeholder="Valor" required />
-                <button class="btn" type="submit">Lançar</button>
-              </form>
             </div>
             <div class="card">
               <div class="between">
@@ -701,29 +710,47 @@
           </section>
 
           <section class="view" id="v-ativos">
-            <div class="card edit-only"><h3>Cadastrar Ativo Imobilizado</h3><form class="form-grid" id="atvForm"><input id="aTag" placeholder="Patrimônio" required /><input id="aName" placeholder="Ativo" required /><input id="aOwner" placeholder="Responsável" required /><input id="aVal" type="number" step="0.01" min="0" placeholder="Valor" required /><button class="btn" type="submit">Adicionar</button></form></div>
+            <div class="board-toolbar">
+              <span class="muted">Inventário patrimonial e equipamentos críticos.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('atvModal','aTag')">+ Cadastrar Ativo</button>
+            </div>
             <div class="card"><div class="between"><h3>Inventário Patrimonial</h3><button class="btn-sec" onclick="csv('ativos')">CSV</button></div><table><thead><tr><th>Patrimônio</th><th>Ativo</th><th>Responsável</th><th>Valor</th><th class="edit-only">Ação</th></tr></thead><tbody id="aBody"></tbody></table></div>
           </section>
 
           <section class="view" id="v-usuarios">
-            <div class="card edit-only"><h3>Criar Novo Usuário</h3><form class="form-grid" id="userForm"><input id="nuUser" placeholder="login" required /><input id="nuName" placeholder="Nome completo" required /><input id="nuPass" placeholder="Senha" required /><select id="nuRole"><option>Admin</option><option>Engenheiro</option><option>Técnico</option><option>Financeiro</option><option>Visualizador</option></select><button class="btn" type="submit">Adicionar Usuário</button></form></div>
+            <div class="board-toolbar">
+              <span class="muted">Gestão de contas e matriz granular RBAC.</span>
+              <button type="button" class="btn btn-action-modal edit-only" onclick="openCreateModal('userModal','nuUser')">+ Novo Usuário</button>
+            </div>
             <div class="card"><div class="between"><h3>Matriz de Permissões (Ver / Editar)</h3><div class="flex"><select id="permUserSel" style="width:auto;min-width:210px;"></select><button class="btn-sec edit-only" type="button" onclick="applyPreset('Admin')">Preset Admin</button><button class="btn-sec edit-only" type="button" onclick="applyPreset('Visualizador')">Só Leitura</button></div></div><table class="perm-tbl"><thead><tr><th>Módulo</th><th>Pode Ver</th><th>Pode Editar</th></tr></thead><tbody id="permBody"></tbody></table></div>
           </section>
 
           <section class="view" id="v-auditoria"><div class="card"><h3>Log de Auditoria</h3><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Módulo</th><th>Evento</th></tr></thead><tbody id="auditBody"></tbody></table></div></section>
-          <section class="view" id="v-config"><div class="card"><h3>Logo Customizada &amp; Backup</h3><form class="form-grid" id="cfgForm"><input id="cLogo" placeholder="logo-branco.png" /><input id="cFile" type="file" accept="image/*" /><div class="flex"><button class="btn edit-only" style="width:auto;" type="submit">Aplicar</button><button class="btn-sec edit-only" type="button" id="useSvgBtn">Usar SVG Padrão</button><button class="btn-sec" type="button" id="resetDemoBtn">Restaurar Demo</button><button class="btn-sec" type="button" id="expJson">Backup JSON</button></div></form></div></section>
+          <section class="view" id="v-config">
+            <div class="card">
+              <h3>Logo Customizada &amp; Backup</h3>
+              <form class="form-grid" id="cfgForm">
+                <input id="cLogo" placeholder="logo-branco.png" />
+                <input id="cFile" type="file" accept="image/*" />
+                <input id="impFile" type="file" accept="application/json" />
+                <div class="flex">
+                  <button class="btn edit-only" style="width:auto;" type="submit">Aplicar</button>
+                  <button class="btn-sec edit-only" type="button" id="useSvgBtn">Usar SVG Padrão</button>
+                  <button class="btn-sec" type="button" id="resetDemoBtn">Restaurar Demo</button>
+                  <button class="btn-sec" type="button" id="expJson">Backup JSON</button>
+                </div>
+              </form>
+            </div>
+          </section>
         </main>
       </div>
     </div>
   </div>
 
-  <!-- MODAL NOVA ORDEM DE SERVIÇO -->
+  <!-- MODAIS DE CRIAÇÃO / EDIÇÃO -->
   <div class="modal-bg" id="osModal">
     <div class="modal">
-      <div class="between">
-        <h3>Nova Ordem de Serviço</h3>
-        <button type="button" class="btn-sec" onclick="closeModal('osModal')">Fechar</button>
-      </div>
+      <div class="between"><h3 id="osModalTitle">Nova Ordem de Serviço</h3><button type="button" class="btn-sec" onclick="closeModal('osModal')">Fechar</button></div>
       <form class="modal-form-grid" id="osForm">
         <div class="field" style="margin-bottom:0;"><label for="oCod">Código</label><input id="oCod" placeholder="Ex.: OS-825" required /></div>
         <div class="field" style="margin-bottom:0;"><label for="oCli">Cliente</label><input id="oCli" placeholder="Parque / Operadora" required /></div>
@@ -732,18 +759,137 @@
         <div class="field" style="margin-bottom:0;"><label for="oMat">Materiais</label><input id="oMat" placeholder="Resina, tecido..." required /></div>
         <div class="field" style="margin-bottom:0;"><label for="oStage">Etapa</label><input id="oStage" placeholder="Preparação, Cura..." required /></div>
         <div class="field" style="margin-bottom:0;"><label for="oPct">Progresso (%)</label><input id="oPct" type="number" min="0" max="100" placeholder="0 a 100" required /></div>
-        <div class="field" style="margin-bottom:0;"><label for="oApr">Status inicial</label><select id="oApr"><option value="Pendente">Aguardando aceite</option><option value="Aprovado">Pendente (aceita)</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="oApr">Status inicial</label><select id="oApr"><option value="Pendente">Aguardando aceite</option><option value="Aprovado">Pendente / Concluído</option></select></div>
         <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;">
           <button type="button" class="btn-sec" onclick="closeModal('osModal')">Cancelar</button>
-          <button class="btn" style="width:auto;" type="submit">Criar O.S.</button>
+          <button class="btn" style="width:auto;" type="submit" id="osSubmitBtn">Criar O.S.</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="rncCreateModal">
+    <div class="modal">
+      <div class="between"><h3>Abrir RNC &amp; Plano de Ação (CAPA)</h3><button type="button" class="btn-sec" onclick="closeModal('rncCreateModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="rncForm">
+        <div class="field" style="margin-bottom:0;"><label for="rCod">Código</label><input id="rCod" placeholder="Ex.: RNC-45" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="rOs">O.S. / Lote</label><input id="rOs" placeholder="Ex.: OS-804" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="rSev">Severidade</label><select id="rSev"><option>Menor</option><option>Maior</option><option>Crítica</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="rDue">Prazo</label><input id="rDue" type="date" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="rSign">Responsável</label><input id="rSign" placeholder="Nome do responsável" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="rChk">Desvio / Procedimento</label><input id="rChk" placeholder="Ex.: Umidade acima do limite" required /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="rCapa">Ação corretiva / bloqueio imediato (CAPA)</label><textarea id="rCapa" required placeholder="Descreva o bloqueio e ação corretiva..."></textarea></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-sec" onclick="closeModal('rncCreateModal')">Cancelar</button>
+          <button class="btn" style="width:auto;" type="submit">Salvar RNC</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="bladeModal">
+    <div class="modal">
+      <div class="between"><h3>Cadastrar Pá (Blade ID)</h3><button type="button" class="btn-sec" onclick="closeModal('bladeModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="bladeForm">
+        <div class="field" style="margin-bottom:0;"><label for="bCode">QR / Série</label><input id="bCode" placeholder="DW-NE-T15-A" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="bPark">Parque Eólico</label><input id="bPark" placeholder="Ventos do Nordeste" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="bTurb">Turbina</label><input id="bTurb" placeholder="T-15" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="bModel">Modelo</label><input id="bModel" placeholder="Vestas V150" required /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="bSev">Gravidade</label><select id="bSev"><option>OK</option><option>Leve</option><option>Moderada</option><option>Crítica</option></select></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('bladeModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Salvar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="inspModalCreate">
+    <div class="modal">
+      <div class="between"><h3>WindVision — Nova Inspeção</h3><button type="button" class="btn-sec" onclick="closeModal('inspModalCreate')">Fechar</button></div>
+      <form class="modal-form-grid" id="inspForm">
+        <div class="field" style="margin-bottom:0;"><label for="iBlade">Blade ID</label><input id="iBlade" placeholder="DW-NE-T14-A" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="iOs">O.S. vinculada</label><input id="iOs" placeholder="OS-804" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="iZone">Zona</label><select id="iZone"><option>Raiz (0–10m)</option><option>Meio (10–40m)</option><option>Ponta (40–70m)</option><option>Bordo de Ataque</option><option>Bordo de Fuga</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="iSev">Severidade</label><select id="iSev"><option>Leve</option><option>Moderada</option><option>Crítica</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="iConf">Confiança IA (%)</label><input id="iConf" type="number" min="1" max="100" value="91" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="iPhoto">Evidência (foto)</label><input id="iPhoto" type="file" accept="image/*" /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="iFind">Achado técnico</label><input id="iFind" placeholder="Descreva o achado" required /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="iCmp">Comparativo histórico</label><input id="iCmp" placeholder="Ex.: +2 cm vs. ciclo anterior" required /></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('inspModalCreate')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Registrar Inspeção</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="teamModal">
+    <div class="modal">
+      <div class="between"><h3>Cadastrar Técnico &amp; Credenciais</h3><button type="button" class="btn-sec" onclick="closeModal('teamModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="teamForm">
+        <div class="field" style="margin-bottom:0;"><label for="tName">Nome completo</label><input id="tName" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="tRole">Função</label><input id="tRole" placeholder="Acesso por Corda N3" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="tCert">Certificações</label><input id="tCert" placeholder="IRATA / NR-35 / GWO" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="tExp">Validade</label><input id="tExp" type="date" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="tAvail">Disponibilidade</label><select id="tAvail"><option>Em campo</option><option>Standby</option><option>Afastado</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="tHrs">Horas</label><input id="tHrs" type="number" min="0" required /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="tProj">Projeto / O.S.</label><input id="tProj" required /></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('teamModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Adicionar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="metaModal">
+    <div class="modal">
+      <div class="between"><h3>Nova Meta Operacional</h3><button type="button" class="btn-sec" onclick="closeModal('metaModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="metaForm">
+        <div class="field span-2" style="margin-bottom:0;"><label for="mTitle">Descrição da meta</label><input id="mTitle" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="mOwner">Responsável</label><input id="mOwner" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="mUnit">Unidade</label><input id="mUnit" value="%" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="mDue">Prazo</label><input id="mDue" type="date" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="mCur">Atual</label><input id="mCur" type="number" min="0" required /></div>
+        <div class="field span-2" style="margin-bottom:0;"><label for="mTgt">Alvo</label><input id="mTgt" type="number" min="1" required /></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('metaModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Salvar Meta</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="finModal">
+    <div class="modal">
+      <div class="between"><h3>Lançamento Financeiro</h3><button type="button" class="btn-sec" onclick="closeModal('finModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="finForm">
+        <div class="field" style="margin-bottom:0;"><label for="fType">Tipo</label><select id="fType"><option>Receita</option><option>Despesa</option></select></div>
+        <div class="field" style="margin-bottom:0;"><label for="fProj">Projeto</label><input id="fProj" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="fDesc">Descrição</label><input id="fDesc" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="fVal">Valor</label><input id="fVal" type="number" step="0.01" min="0" required /></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('finModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Lançar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="atvModal">
+    <div class="modal">
+      <div class="between"><h3>Cadastrar Ativo Imobilizado</h3><button type="button" class="btn-sec" onclick="closeModal('atvModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="atvForm">
+        <div class="field" style="margin-bottom:0;"><label for="aTag">Patrimônio</label><input id="aTag" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="aName">Ativo</label><input id="aName" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="aOwner">Responsável</label><input id="aOwner" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="aVal">Valor</label><input id="aVal" type="number" step="0.01" min="0" required /></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('atvModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Adicionar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="userModal">
+    <div class="modal">
+      <div class="between"><h3>Criar Novo Usuário</h3><button type="button" class="btn-sec" onclick="closeModal('userModal')">Fechar</button></div>
+      <form class="modal-form-grid" id="userForm">
+        <div class="field" style="margin-bottom:0;"><label for="nuUser">Login</label><input id="nuUser" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="nuName">Nome completo</label><input id="nuName" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="nuPass">Senha</label><input id="nuPass" required /></div>
+        <div class="field" style="margin-bottom:0;"><label for="nuRole">Perfil</label><select id="nuRole"><option>Admin</option><option>Engenheiro</option><option>Técnico</option><option>Financeiro</option><option>Visualizador</option></select></div>
+        <div class="span-2 flex" style="justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sec" onclick="closeModal('userModal')">Cancelar</button><button class="btn" style="width:auto;" type="submit">Adicionar Usuário</button></div>
       </form>
     </div>
   </div>
 
   <div class="modal-bg" id="alertsModal"><div class="modal"><div class="between"><h3>Notificações &amp; Alertas</h3><button class="btn-sec" id="closeAlerts">Fechar</button></div><div id="alertsList" style="margin-top:12px;"></div></div></div>
 
-  <!-- MODAL LAUDO INSPEÇÃO IA -->
   <div class="modal-bg" id="inspModal">
     <div class="modal">
       <div class="between"><h3 id="inspModalTitle">Laudo de Inspeção IA</h3><button class="btn-sec" onclick="closeModal('inspModal')">Fechar</button></div>
@@ -756,7 +902,6 @@
     </div>
   </div>
 
-  <!-- MODAL DETALHE RNC -->
   <div class="modal-bg" id="rncModal">
     <div class="modal">
       <div class="between"><h3 id="rncModalTitle">Detalhe da RNC</h3><button class="btn-sec" onclick="closeModal('rncModal')">Fechar</button></div>
@@ -786,16 +931,16 @@
         c.width = Math.max(1, Math.floor(w * dpr));
         c.height = Math.max(1, Math.floor(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        waves = Array.from({ length: 14 }, (_, i) => ({ y: (h / 15) * (i + 1), amp: 14 + (i % 4) * 9, freq: 0.003 + (i % 3) * 0.0011, speed: 0.006 + (i % 5) * 0.0025, phase: i * 0.8, alpha: 0.05 + (i % 3) * 0.03 }));
+        waves = Array.from({ length: 12 }, (_, i) => ({ y: (h / 13) * (i + 1), amp: 12 + (i % 4) * 8, freq: 0.0028 + (i % 3) * 0.001, speed: 0.005 + (i % 5) * 0.002, phase: i * 0.8, alpha: 0.04 + (i % 3) * 0.025 }));
       };
       resize(); window.addEventListener('resize', resize);
       let t = 0;
       const draw = () => {
-        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(148,163,184,0.035)'; ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(148,163,184,0.03)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
         waves.forEach(wv => {
           ctx.beginPath();
-          for (let x = 0; x <= w; x += 18) { const y = wv.y + Math.sin(x * wv.freq + t * wv.speed + wv.phase) * wv.amp; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+          for (let x = 0; x <= w; x += 20) { const y = wv.y + Math.sin(x * wv.freq + t * wv.speed + wv.phase) * wv.amp; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
           ctx.strokeStyle = `rgba(56, 189, 248, ${wv.alpha})`; ctx.stroke();
         });
         t += 1; requestAnimationFrame(draw);
@@ -803,8 +948,9 @@
       draw();
     })();
 
-    const KEY = 'deltawind_rbac_v15';
-    const LEGACY_KEYS = ['deltawind_rbac_v14'];
+    const KEY = 'deltawind_rbac_v17';
+    const SB_KEY = 'deltawind_sb_collapsed';
+    const LEGACY_KEYS = ['deltawind_rbac_v16', 'deltawind_rbac_v15', 'deltawind_rbac_v14'];
     const clone = obj => typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
     const GROUPS = [
       { title: 'Operação', items: [
@@ -908,7 +1054,7 @@
         { tag: 'DW-VEI-05', name: 'Van Apoio Operacional', owner: 'Delta 04', val: 164000 }
       ],
       audit: [
-        { ts: '21/12/2026 20:10', usr: 'admin', mod: 'Ordens', msg: 'Aprovou OS-816 (Santa Clara)' },
+        { ts: '22/12/2026 08:10', usr: 'admin', mod: 'Ordens', msg: 'Aprovou OS-816 (Santa Clara)' },
         { ts: '21/12/2026 19:40', usr: 'carlos', mod: 'Inspeções IA', msg: 'Enviou DW-SL-T03-C para validação' },
         { ts: '21/12/2026 16:15', usr: 'admin', mod: 'Financeiro', msg: 'Receita OS-804 (R$ 420.000,00)' },
         { ts: '20/12/2026 14:05', usr: 'carlos', mod: 'Qualidade', msg: 'Registrou RNC-44' }
@@ -937,12 +1083,8 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-    let curUser = null, curView = 'dashboard', searchVal = '', activeInspIdx = null, activeRncIdx = null;
-    let osColFilter = '';
-    let inspCardFilter = '';
-    let rncCritOnly = false;
-    let teamAvailFilter = '';
-    let metaBandFilter = '';
+    let curUser = null, curView = 'dashboard', searchVal = '', activeInspIdx = null, activeRncIdx = null, editingOsIdx = null, draggedOsIdx = null;
+    let osColFilter = '', inspCardFilter = '', rncCritOnly = false, teamAvailFilter = '', metaBandFilter = '';
 
     const canView = m => !!curUser?.perms?.[m]?.v;
     const canEdit = m => !!curUser?.perms?.[m]?.e;
@@ -972,12 +1114,46 @@
     function toast(msg) { const t = $('toast'); if (!t) return; t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2400); }
     function destroyChart(el) { if (!el) return; const existing = Chart.getChart(el); if (existing) existing.destroy(); }
     window.closeModal = id => $(id)?.classList.remove('open');
-    window.openOsModal = () => {
-      if (!canEdit('os')) { toast('Sem permissão para criar O.S.'); return; }
+
+    window.openCreateModal = (modalId, focusId) => {
+      if (!canEdit(curView)) { toast('Sem permissão para criar neste módulo.'); return; }
+      const modal = $(modalId);
+      modal?.querySelector('form')?.reset();
+      if (modalId === 'inspModalCreate' && $('iConf')) $('iConf').value = '91';
+      if (modalId === 'metaModal' && $('mUnit')) $('mUnit').value = '%';
+      modal?.classList.add('open');
+      setTimeout(() => $(focusId)?.focus(), 20);
+    };
+
+    window.openOsModal = (idx = null) => {
+      if (!canEdit('os')) { toast('Sem permissão para gerenciar O.S.'); return; }
+      editingOsIdx = Number.isInteger(idx) ? idx : null;
       $('osForm')?.reset();
+      if (editingOsIdx !== null && db.os[editingOsIdx]) {
+        const o = db.os[editingOsIdx];
+        $('osModalTitle').textContent = `Editar Ordem de Serviço (${o.cod})`;
+        $('osSubmitBtn').textContent = 'Salvar alterações';
+        $('oCod').value = o.cod; $('oCli').value = o.cli; $('oTeam').value = o.team;
+        $('oHrs').value = o.hrs; $('oMat').value = o.mat; $('oStage').value = o.stage;
+        $('oPct').value = o.pct; $('oApr').value = o.apr === 'Aprovado' ? 'Aprovado' : 'Pendente';
+      } else {
+        $('osModalTitle').textContent = 'Nova Ordem de Serviço';
+        $('osSubmitBtn').textContent = 'Criar O.S.';
+      }
       $('osModal')?.classList.add('open');
       setTimeout(() => $('oCod')?.focus(), 20);
     };
+
+    function moveOsToCol(idx, col) {
+      if (!canEdit('os')) { toast('Sem permissão para mover O.S.'); return; }
+      const o = db.os[idx];
+      if (!o) return;
+      if (col === 'aceite') { o.apr = 'Pendente'; if (+o.pct >= 100) o.pct = 80; }
+      else if (col === 'pendente') { o.apr = 'Aprovado'; if (+o.pct >= 100) o.pct = 80; }
+      else if (col === 'concluido') { o.apr = 'Aprovado'; o.pct = 100; }
+      logAudit('Ordens', `${o.cod} movida para ${col}`);
+      save(); render(); toast(`${o.cod} atualizada.`);
+    }
 
     window.toggleOsColFilter = col => { osColFilter = osColFilter === col ? '' : col; render(); };
     window.toggleInspCard = mode => {
@@ -1023,7 +1199,9 @@
       applyLogo();
     }
     function applyLogo() {
-      const src = db.config.logoDataUrl || (db.config.logo || '').trim();
+      const rawSrc = db.config.logoDataUrl || (db.config.logo || '').trim();
+      const safe = !rawSrc || rawSrc.startsWith('data:image/') || /^(https?:\/\/|\.?\/|[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp|svg))/i.test(rawSrc);
+      const src = safe ? rawSrc : '';
       document.querySelectorAll('.brand-lockup').forEach(box => {
         const img = box.querySelector('.custom-logo'), svg = box.querySelector('.brand-svg');
         if (!src) { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'flex'; return; }
@@ -1151,10 +1329,10 @@
     window.setPerm = (uname, mod, key, val) => { const u = db.users.find(x => x.user === uname); if (!u) return; if (!u.perms[mod]) u.perms[mod] = { v: false, e: false }; u.perms[mod][key] = val; if (key === 'e' && val) u.perms[mod].v = true; if (key === 'v' && !val) u.perms[mod].e = false; logAudit('RBAC', `${uname} -> ${mod}.${key}=${val}`); save(); renderPermMatrix(); if (curUser.user === uname) { buildSidebar(); go(curView); } };
     window.applyPreset = preset => { const u = db.users.find(x => x.user === $('permUserSel').value); if (!u) return; u.perms = preset === 'Admin' ? fullPerms(true, true) : fullPerms(true, false); logAudit('RBAC', `Preset ${preset} aplicado em ${u.user}`); save(); renderPermMatrix(); if (curUser.user === u.user) { buildSidebar(); go(curView); } toast(`Preset ${preset} aplicado.`); };
 
-    window.acceptOs = i => { db.os[i].apr = 'Aprovado'; logAudit('Ordens', `Aceitou ${db.os[i].cod}`); save(); render(); toast('O.S. aceita e movida para Pendente.'); };
+    window.acceptOs = i => moveOsToCol(i, 'pendente');
     window.bumpOs = i => { db.os[i].pct = Math.min(100, (+db.os[i].pct || 0) + 10); logAudit('Ordens', `${db.os[i].cod} -> ${db.os[i].pct}%`); save(); render(); toast('Progresso atualizado.'); };
-    window.finishOs = i => { db.os[i].apr = 'Aprovado'; db.os[i].pct = 100; logAudit('Ordens', `Concluiu ${db.os[i].cod}`); save(); render(); toast('O.S. concluída.'); };
-    window.reopenOs = i => { db.os[i].pct = 80; logAudit('Ordens', `Reabriu ${db.os[i].cod}`); save(); render(); toast('O.S. devolvida para Pendente.'); };
+    window.finishOs = i => moveOsToCol(i, 'concluido');
+    window.reopenOs = i => moveOsToCol(i, 'pendente');
     window.cycleRnc = i => {
       const r = db.rnc[i];
       if (r.st === 'Em auditoria' && (r.sev === 'Crítica' || r.sev === 'Maior') && !r.closure) { openRncModal(i); toast('Adicione evidência para encerrar.'); return; }
@@ -1171,6 +1349,9 @@
       $('netTag').className = `tag ${on ? 't-ok' : 't-err'}`;
       $('queueTag').textContent = `Fila: ${db.offlineQueue || 0}`;
       $('queueTag').className = `tag ${db.offlineQueue ? 't-warn' : 't-ok'}`;
+
+      const hasFilter = !!(getQuery() || osColFilter || inspCardFilter || rncCritOnly || teamAvailFilter || metaBandFilter || $('sevFilter')?.value || $('inspValFilter')?.value || $('rncFilter')?.value || $('rncSevFilter')?.value || $('teamCertFilter')?.value || $('finTypeFilter')?.value);
+      $('activeFilterChip')?.classList.toggle('show', hasFilter);
 
       const terms = getQuery().split(/\s+/).filter(Boolean);
       const match = s => !terms.length || terms.every(t => String(s).toLowerCase().includes(t));
@@ -1205,7 +1386,6 @@
       const bladesFiltered = db.blades.map((b, i) => ({ ...b, i })).filter(b => (!sf || b.sev === sf) && match(`${b.code} ${b.park} ${b.turb} ${b.model} ${b.sev}`));
       $('bBody').innerHTML = bladesFiltered.length ? bladesFiltered.map(b => `<tr><td>${qrSvg(b.code)}</td><td><strong>${hi(b.code)}</strong></td><td>${hi(b.park)} • ${hi(b.turb)}</td><td>${hi(b.model)}</td><td><span class="tag ${b.sev==='Crítica'?'t-err':b.sev==='OK'?'t-ok':'t-warn'}">${hi(b.sev)}</span></td><td class="edit-only">${canEdit('parques') ? `<button class="btn-del" onclick="del('blades',${b.i})">Excluir</button>` : ''}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="6">Nenhuma pá encontrada.</td></tr>';
 
-      // O.S. — 3 colunas + botão modal
       const editOs = canEdit('os');
       if ($('btnOpenOsModal')) $('btnOpenOsModal').style.display = editOs ? '' : 'none';
       const osMatched = db.os.map((o, i) => ({ ...o, i, col: osColOf(o) })).filter(o => match(`${o.cod} ${o.cli} ${o.team} ${o.stage} ${o.mat} ${o.apr}`));
@@ -1235,9 +1415,10 @@
           if (o.col === 'aceite') actions = `<button class="btn-ok" onclick="acceptOs(${o.i})">Aceitar O.S.</button>`;
           else if (o.col === 'pendente') actions = `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="bumpOs(${o.i})">+10%</button><button class="btn-ok" onclick="finishOs(${o.i})">Concluir</button>`;
           else actions = `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="reopenOs(${o.i})">Reabrir</button>`;
+          actions += `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="openOsModal(${o.i})">Editar</button>`;
           actions += `<button class="btn-del" onclick="del('os',${o.i})">Excluir</button>`;
         }
-        return `<div class="os-card">
+        return `<div class="os-card" draggable="${editOs ? 'true' : 'false'}" ondragstart="draggedOsIdx=${o.i};this.classList.add('dragging')" ondragend="draggedOsIdx=null;this.classList.remove('dragging')">
           <div class="os-card-top"><strong>${hi(o.cod)}</strong><span class="tag ${o.col==='concluido'?'t-ok':o.col==='aceite'?'t-warn':'t-info'}">${pct}%</span></div>
           <div style="font-size:0.86rem;">${hi(o.cli)}</div>
           <div class="os-meta">Equipe: ${hi(o.team)} • ${esc(o.hrs)}h • Etapa: ${hi(o.stage)}</div>
@@ -1250,7 +1431,6 @@
       $('osColPendente').innerHTML = buckets.pendente.length ? buckets.pendente.map(renderOsCard).join('') : '<p class="muted">Nenhuma O.S. pendente.</p>';
       $('osColConcluido').innerHTML = buckets.concluido.length ? buckets.concluido.map(renderOsCard).join('') : '<p class="muted">Nenhuma O.S. concluída.</p>';
 
-      // Inspeções IA
       $('iKpiPend').textContent = db.inspecoes.filter(x => x.val === 'Pendente validação').length;
       $('iKpiOk').textContent = db.inspecoes.filter(x => x.val.includes('Validado')).length;
       $('iKpiCrit').textContent = db.inspecoes.filter(x => x.sev === 'Crítica').length;
@@ -1276,7 +1456,6 @@
         return `<tr><td>${x.photo ? `<img class="thumb" src="${x.photo}" />` : '<span class="muted">Sem foto</span>'}</td><td><strong>${hi(x.blade)}</strong><div class="muted">${hi(x.os || 'O.S. pendente')}</div></td><td><span class="tag ${sevCls}">${hi(x.sev || 'Moderada')}</span> <strong>${hi(x.zone || 'Geral')}</strong><div class="muted">${hi(x.find)}</div></td><td><span class="conf-bar"><i style="--w:${conf}%"></i>${conf}%</span></td><td>${hi(x.cmp)}</td><td><span class="tag ${stCls}">${hi(x.val)}</span></td><td><div class="flex"><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="openInspModal(${x.i})">Laudo</button>${canEdit('inspecoes') ? `<button class="btn-del" onclick="del('inspecoes',${x.i})">Excluir</button>` : ''}</div></td></tr>`;
       }).join('') : '<tr class="empty-row"><td colspan="7">Nenhuma inspeção encontrada.</td></tr>';
 
-      // Qualidade (RNC)
       $('rKpiOpen').textContent = db.rnc.filter(r => r.st === 'Aberta').length; $('rKpiAud').textContent = db.rnc.filter(r => r.st === 'Em auditoria').length;
       $('rKpiDone').textContent = db.rnc.filter(r => r.st === 'Encerrada').length; $('rKpiCrit').textContent = db.rnc.filter(r => r.sev === 'Crítica' && r.st !== 'Encerrada').length;
       const rf = $('rncFilter')?.value || '', rsf = $('rncSevFilter')?.value || '';
@@ -1292,7 +1471,6 @@
         return `<tr><td><strong>${hi(r.cod)}</strong><div class="muted">${hi(r.os || '-')}</div></td><td><strong>${hi(r.chk)}</strong><div class="muted">CAPA: ${hi(r.capa || 'Não informado')}</div></td><td><span class="tag ${sevCls}">${hi(sev)}</span></td><td>${hi(r.due || '-')}</td><td>${hi(r.sign)}</td><td><span class="tag ${r.st==='Encerrada'?'t-ok':'t-warn'}">${hi(r.st)}</span></td><td><div class="flex"><button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="openRncModal(${r.i})">CAPA</button>${canEdit('qualidade') ? `<button class="btn-sec" style="padding:4px 8px;font-size:0.74rem;" onclick="cycleRnc(${r.i})">Avançar</button><button class="btn-del" onclick="del('rnc',${r.i})">Excluir</button>` : ''}</div></td></tr>`;
       }).join('') : '<tr class="empty-row"><td colspan="7">Nenhuma RNC encontrada.</td></tr>';
 
-      // Equipes
       $('tKpiField').textContent = db.equipes.filter(e => e.avail === 'Em campo').length; $('tKpiExp').textContent = certStats.filter(s => s === 'Vencida').length;
       $('tKpiSoon').textContent = certStats.filter(s => s === 'Vencendo').length; $('tKpiHrs').textContent = `${db.equipes.reduce((a, b) => a + +b.hrs, 0)}h`;
       const tcf = $('teamCertFilter')?.value || '';
@@ -1303,7 +1481,6 @@
         return `<tr><td><strong>${hi(e.name)}</strong><div class="muted">${hi(e.role || 'Técnico de Campo')}</div></td><td>${hi(e.cert)}</td><td>${hi(e.exp)}</td><td><span class="tag ${e.st.cls}">${hi(e.st.label)}</span></td><td><span class="tag ${avCls}">${hi(e.avail || 'Em campo')}</span></td><td>${esc(e.hrs)}h • <strong>${hi(e.proj)}</strong></td><td class="edit-only">${canEdit('equipes') ? `<button class="btn-del" onclick="del('equipes',${e.i})">Excluir</button>` : ''}</td></tr>`;
       }).join('') : '<tr class="empty-row"><td colspan="7">Nenhum técnico encontrado.</td></tr>';
 
-      // Metas
       const metaRows = db.metas.map((m, i) => ({ ...m, i, pct: Math.min(100, Math.round((m.cur / Math.max(1, m.tgt)) * 100)) }));
       $('mKpiTotal').textContent = db.metas.length; $('mKpiOk').textContent = metaRows.filter(m => m.pct >= 75).length; $('mKpiWarn').textContent = metaRows.filter(m => m.pct < 75).length;
       $('mKpiAvg').textContent = `${metaRows.length ? Math.round(metaRows.reduce((a,b)=>a+b.pct,0)/metaRows.length) : 0}%`;
@@ -1336,16 +1513,33 @@
       renderCharts();
     }
 
+    document.querySelectorAll('.os-col[data-col]').forEach(colEl => {
+      colEl.addEventListener('dragover', e => {
+        if (!canEdit('os') || draggedOsIdx === null) return;
+        e.preventDefault(); colEl.classList.add('drag-over');
+      });
+      colEl.addEventListener('dragleave', () => colEl.classList.remove('drag-over'));
+      colEl.addEventListener('drop', e => {
+        e.preventDefault(); colEl.classList.remove('drag-over');
+        if (!canEdit('os') || draggedOsIdx === null) return;
+        const targetCol = colEl.dataset.col;
+        const idx = draggedOsIdx; draggedOsIdx = null;
+        moveOsToCol(idx, targetCol);
+      });
+    });
+
+    const ALL_MODALS = ['osModal', 'rncCreateModal', 'bladeModal', 'inspModalCreate', 'teamModal', 'metaModal', 'finModal', 'atvModal', 'userModal', 'alertsModal', 'inspModal', 'rncModal'];
     window.del = (col, i) => { logAudit(col, `Removeu item #${i + 1}`); db[col].splice(i, 1); save(); render(); toast('Item removido.'); };
     window.fillLogin = (u, p) => { $('uInp').value = u; $('pInp').value = p; };
     window.csv = col => { const rows = db[col] || []; if (!rows.length) return; const h = Object.keys(rows[0]); const txt = [h, ...rows.map(r => h.map(k => `"${String(r[k] ?? '').replace(/"/g,'""')}"`))].map(r => r.join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8;' })); a.download = `deltawind-${col}.csv`; a.click(); };
     $('togglePass').onclick = () => { const p = $('pInp').type === 'password'; $('pInp').type = p ? 'text' : 'password'; $('togglePass').textContent = p ? 'Ocultar' : 'Mostrar'; };
     $('loginForm').onsubmit = e => { e.preventDefault(); const u = db.users.find(x => x.user === $('uInp').value.trim() && x.pass === $('pInp').value); if (!u) { $('loginErr').style.display = 'block'; return; } $('loginErr').style.display = 'none'; curUser = u; $('profName').textContent = u.name; $('profRole').textContent = u.role; $('profAvatar').textContent = u.name.slice(0, 2).toUpperCase(); $('loginView').style.display = 'none'; $('appShell').style.display = 'block'; go(ALL_MOD_IDS.find(id => canView(id)) || 'dashboard'); };
     $('logoutBtn').onclick = () => { curUser = null; $('appShell').style.display = 'none'; $('loginView').style.display = 'grid'; };
-    $('sbToggle').onclick = () => $('sidebar').classList.toggle('collapsed');
+    if (localStorage.getItem(SB_KEY) === '1') $('sidebar').classList.add('collapsed');
+    $('sbToggle').onclick = () => { $('sidebar').classList.toggle('collapsed'); try { localStorage.setItem(SB_KEY, $('sidebar').classList.contains('collapsed') ? '1' : '0'); } catch {} };
     $('btnGoUsers').onclick = () => go('usuarios'); $('btnGoCfg').onclick = () => go('config');
     $('alertsBtn').onclick = () => $('alertsModal').classList.add('open'); $('closeAlerts').onclick = () => $('alertsModal').classList.remove('open');
-    [$('osModal'), $('alertsModal'), $('inspModal'), $('rncModal')].forEach(m => { m.onclick = e => { if (e.target === m) m.classList.remove('open'); }; });
+    ALL_MODALS.forEach(id => { const m = $(id); if (m) m.onclick = e => { if (e.target === m) m.classList.remove('open'); }; });
     $('syncBtn').onclick = () => { db.offlineQueue = 0; logAudit('Sync', 'Fila sincronizada'); save(); render(); toast('Sincronizado.'); };
     $('moduleSearch').oninput = e => syncSearchInputs(e.target.value);
     $('clearFiltersBtn').onclick = () => {
@@ -1357,22 +1551,45 @@
     };
     $('permUserSel').onchange = renderPermMatrix;
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { ['osModal', 'alertsModal', 'inspModal', 'rncModal'].forEach(closeModal); if (getQuery()) syncSearchInputs(''); }
+      if (e.key === 'Escape') { ALL_MODALS.forEach(closeModal); if (getQuery()) syncSearchInputs(''); }
     });
-    $('bladeForm').onsubmit = e => { e.preventDefault(); db.blades.unshift({ code: $('bCode').value.trim(), park: $('bPark').value.trim(), turb: $('bTurb').value.trim(), model: $('bModel').value.trim(), sev: $('bSev').value }); logAudit('Blade ID', $('bCode').value.trim()); save(); e.target.reset(); render(); toast('Blade ID salvo.'); };
-    $('osForm').onsubmit = e => { e.preventDefault(); db.os.unshift({ cod: $('oCod').value.trim(), cli: $('oCli').value.trim(), team: $('oTeam').value.trim(), hrs: +$('oHrs').value, mat: $('oMat').value.trim(), stage: $('oStage').value.trim(), pct: +$('oPct').value, apr: $('oApr').value }); logAudit('Ordens', $('oCod').value.trim()); save(); e.target.reset(); closeModal('osModal'); render(); toast('O.S. criada.'); };
-    $('inspForm').onsubmit = e => { e.preventDefault(); const push = photo => { db.inspecoes.unshift({ photo, blade: $('iBlade').value.trim(), os: $('iOs').value.trim(), zone: $('iZone').value, sev: $('iSev').value, conf: Math.max(1, Math.min(100, +$('iConf').value || 90)), find: $('iFind').value.trim(), cmp: $('iCmp').value.trim(), val: 'Pendente validação', notes: '' }); logAudit('Inspeções IA', `${$('iBlade').value.trim()} (${$('iSev').value})`); save(); e.target.reset(); $('iConf').value = '91'; render(); toast('Inspeção registrada.'); }; const f = $('iPhoto').files?.[0]; if (!f) return push(''); const r = new FileReader(); r.onload = () => push(r.result); r.readAsDataURL(f); };
-    $('rncForm').onsubmit = e => { e.preventDefault(); db.rnc.unshift({ cod: $('rCod').value.trim(), os: $('rOs').value.trim(), sev: $('rSev').value, due: $('rDue').value, chk: $('rChk').value.trim(), capa: $('rCapa').value.trim(), sign: $('rSign').value.trim(), st: 'Aberta', closure: '' }); logAudit('Qualidade', `${$('rCod').value.trim()} (${$('rSev').value})`); save(); e.target.reset(); render(); toast('RNC registrada.'); };
-    $('teamForm').onsubmit = e => { e.preventDefault(); db.equipes.unshift({ name: $('tName').value.trim(), role: $('tRole').value.trim(), cert: $('tCert').value.trim(), exp: $('tExp').value, avail: $('tAvail').value, hrs: +$('tHrs').value, proj: $('tProj').value.trim() }); logAudit('Equipes', $('tName').value.trim()); save(); e.target.reset(); render(); toast('Técnico adicionado.'); };
-    $('metaForm').onsubmit = e => { e.preventDefault(); db.metas.push({ title: $('mTitle').value.trim(), owner: $('mOwner').value.trim(), unit: $('mUnit').value.trim() || '%', due: $('mDue').value, cur: +$('mCur').value, tgt: +$('mTgt').value }); logAudit('Metas', $('mTitle').value.trim()); save(); e.target.reset(); render(); toast('Meta salva.'); };
-    $('finForm').onsubmit = e => { e.preventDefault(); db.financeiro.unshift({ type: $('fType').value, proj: $('fProj').value.trim(), desc: $('fDesc').value.trim(), val: +$('fVal').value }); logAudit('Financeiro', `${$('fType').value} ${brl($('fVal').value)}`); save(); e.target.reset(); render(); toast('Lançamento salvo.'); };
-    $('atvForm').onsubmit = e => { e.preventDefault(); db.ativos.unshift({ tag: $('aTag').value.trim(), name: $('aName').value.trim(), owner: $('aOwner').value.trim(), val: +$('aVal').value }); logAudit('Ativos', $('aTag').value.trim()); save(); e.target.reset(); render(); toast('Ativo salvo.'); };
-    $('userForm').onsubmit = e => { e.preventDefault(); const role = $('nuRole').value; db.users.push({ user: $('nuUser').value.trim(), name: $('nuName').value.trim(), pass: $('nuPass').value, role, perms: permsByRole(role) }); logAudit('RBAC', `Criou usuário ${$('nuUser').value.trim()} (${role})`); save(); e.target.reset(); render(); toast('Usuário criado.'); };
+    $('bladeForm').onsubmit = e => { e.preventDefault(); db.blades.unshift({ code: $('bCode').value.trim(), park: $('bPark').value.trim(), turb: $('bTurb').value.trim(), model: $('bModel').value.trim(), sev: $('bSev').value }); logAudit('Blade ID', $('bCode').value.trim()); save(); e.target.reset(); closeModal('bladeModal'); render(); toast('Blade ID salvo.'); };
+    $('osForm').onsubmit = e => {
+      e.preventDefault();
+      const cod = $('oCod').value.trim();
+      const dup = db.os.some((o, i) => i !== editingOsIdx && o.cod.toLowerCase() === cod.toLowerCase());
+      if (dup) { toast('Já existe uma O.S. com esse código.'); return; }
+      const payload = { cod, cli: $('oCli').value.trim(), team: $('oTeam').value.trim(), hrs: +$('oHrs').value, mat: $('oMat').value.trim(), stage: $('oStage').value.trim(), pct: Math.max(0, Math.min(100, +$('oPct').value)), apr: $('oApr').value };
+      if (editingOsIdx !== null && db.os[editingOsIdx]) { db.os[editingOsIdx] = payload; logAudit('Ordens', `Editou ${cod}`); toast('O.S. atualizada.'); }
+      else { db.os.unshift(payload); logAudit('Ordens', `Criou ${cod}`); toast('O.S. criada.'); }
+      editingOsIdx = null;
+      save(); e.target.reset(); closeModal('osModal'); render();
+    };
+    $('inspForm').onsubmit = e => { e.preventDefault(); const push = photo => { db.inspecoes.unshift({ photo, blade: $('iBlade').value.trim(), os: $('iOs').value.trim(), zone: $('iZone').value, sev: $('iSev').value, conf: Math.max(1, Math.min(100, +$('iConf').value || 90)), find: $('iFind').value.trim(), cmp: $('iCmp').value.trim(), val: 'Pendente validação', notes: '' }); logAudit('Inspeções IA', `${$('iBlade').value.trim()} (${$('iSev').value})`); save(); e.target.reset(); $('iConf').value = '91'; closeModal('inspModalCreate'); render(); toast('Inspeção registrada.'); }; const f = $('iPhoto').files?.[0]; if (!f) return push(''); const r = new FileReader(); r.onload = () => push(r.result); r.readAsDataURL(f); };
+    $('rncForm').onsubmit = e => { e.preventDefault(); db.rnc.unshift({ cod: $('rCod').value.trim(), os: $('rOs').value.trim(), sev: $('rSev').value, due: $('rDue').value, chk: $('rChk').value.trim(), capa: $('rCapa').value.trim(), sign: $('rSign').value.trim(), st: 'Aberta', closure: '' }); logAudit('Qualidade', `${$('rCod').value.trim()} (${$('rSev').value})`); save(); e.target.reset(); closeModal('rncCreateModal'); render(); toast('RNC registrada.'); };
+    $('teamForm').onsubmit = e => { e.preventDefault(); db.equipes.unshift({ name: $('tName').value.trim(), role: $('tRole').value.trim(), cert: $('tCert').value.trim(), exp: $('tExp').value, avail: $('tAvail').value, hrs: +$('tHrs').value, proj: $('tProj').value.trim() }); logAudit('Equipes', $('tName').value.trim()); save(); e.target.reset(); closeModal('teamModal'); render(); toast('Técnico adicionado.'); };
+    $('metaForm').onsubmit = e => { e.preventDefault(); db.metas.push({ title: $('mTitle').value.trim(), owner: $('mOwner').value.trim(), unit: $('mUnit').value.trim() || '%', due: $('mDue').value, cur: +$('mCur').value, tgt: +$('mTgt').value }); logAudit('Metas', $('mTitle').value.trim()); save(); e.target.reset(); closeModal('metaModal'); render(); toast('Meta salva.'); };
+    $('finForm').onsubmit = e => { e.preventDefault(); db.financeiro.unshift({ type: $('fType').value, proj: $('fProj').value.trim(), desc: $('fDesc').value.trim(), val: +$('fVal').value }); logAudit('Financeiro', `${$('fType').value} ${brl($('fVal').value)}`); save(); e.target.reset(); closeModal('finModal'); render(); toast('Lançamento salvo.'); };
+    $('atvForm').onsubmit = e => { e.preventDefault(); db.ativos.unshift({ tag: $('aTag').value.trim(), name: $('aName').value.trim(), owner: $('aOwner').value.trim(), val: +$('aVal').value }); logAudit('Ativos', $('aTag').value.trim()); save(); e.target.reset(); closeModal('atvModal'); render(); toast('Ativo salvo.'); };
+    $('userForm').onsubmit = e => { e.preventDefault(); const role = $('nuRole').value; db.users.push({ user: $('nuUser').value.trim(), name: $('nuName').value.trim(), pass: $('nuPass').value, role, perms: permsByRole(role) }); logAudit('RBAC', `Criou usuário ${$('nuUser').value.trim()} (${role})`); save(); e.target.reset(); closeModal('userModal'); render(); toast('Usuário criado.'); };
     $('cFile').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { db.config.logoDataUrl = r.result; save(); applyLogo(); toast('Logo atualizada.'); }; r.readAsDataURL(f); };
     $('cfgForm').onsubmit = e => { e.preventDefault(); db.config.logo = $('cLogo').value.trim(); if (db.config.logo) db.config.logoDataUrl = ''; save(); render(); toast('Logo salva.'); };
     $('useSvgBtn').onclick = () => { db.config.logo = ''; db.config.logoDataUrl = ''; $('cLogo').value = ''; save(); applyLogo(); toast('SVG padrão ativado.'); };
     $('resetDemoBtn').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
     $('expJson').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = 'deltawind-rbac.json'; a.click(); };
+    $('impFile').onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.os)) { toast('JSON inválido para WindTrack.'); return; }
+          Object.assign(db, clone(SEED), parsed, { config: { ...SEED.config, ...(parsed.config || {}) } });
+          save(); render(); toast('Backup JSON restaurado.');
+        } catch { toast('Falha ao ler o arquivo JSON.'); }
+      };
+      r.readAsText(f);
+    };
     hydrateBrands();
   </script>
 </body>
